@@ -1,7 +1,9 @@
 # CalvitosGuild
 
-## 0.8.2
-- The group roulette is now a casino wheel: one pocket per group member, the wheel spins one way, the ball the other, and it drops into the winner's pocket.
+## 0.9.0
+- New casino roulette: 36 numbers in European wheel order, one color per group member, alternating around the wheel, with a legend of who owns each color.
+- When the numbers don't divide evenly, the leftover pockets are green: landing there re-spins. Everyone keeps the same odds.
+- The question you pass becomes the roulette title: `/cg ruleta ¿A quién le tocará el cofre?`
 - `/cg ruleta prueba` shows a demo spin without being in a group.
 
 ## 0.8.1

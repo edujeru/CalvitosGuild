@@ -1,24 +1,41 @@
 -- Ruleta del grupo: /cg ruleta [motivo]
--- Una ruleta de casino con una casilla por cada miembro del grupo. La rueda
--- gira, la bola da vueltas en sentido contrario y cae en el ganador.
--- Todos los del grupo con el addon ven exactamente la misma tirada, y el
+-- Ruleta de casino de 36 números. Cada miembro del grupo tiene un color y
+-- los números se reparten alternando colores. Si no se dividen exactos, los
+-- números sobrantes son verdes: si la bola cae ahí, se repite la tirada.
+-- Todos los del grupo con el addon ven exactamente las mismas tiradas, y el
 -- resultado se anuncia en el chat del grupo para los que no lo tienen.
 local _, ns = ...
 
 local PREFIX = "CalvitosGuild"
 local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local WEDGE = "Interface\\AddOns\\CalvitosGuild\\Media\\wedge"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local DURATION = 6   -- segundos que dura el giro
-local HOLD = 5       -- segundos que se queda el resultado en pantalla
-local TAU = math.pi * 2
+local TAU, TOP = math.pi * 2, math.pi / 2
+local POCKETS = 36
+local SEG = TAU / POCKETS
+local DURATION = 6   -- segundos de cada giro
+local REPEAT_PAUSE = 2.2
+local HOLD = 6       -- segundos que se queda el resultado
+local MAX_ROLLS = 5
 
--- Medidas de la rueda (radios en píxeles)
-local R_RIM, R_TRACK, R_POCKET, R_FELT, R_NAME, R_HUB = 150, 138, 116, 96, 70, 22
+-- Orden de los números en una ruleta europea (sin el 0)
+local ORDER = { 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+    5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26 }
 
-local RED   = { 0.70, 0.10, 0.10 }
-local BLACK = { 0.08, 0.08, 0.08 }
-local GREEN = { 0.05, 0.38, 0.17 }
-local GOLD  = { 0.90, 0.75, 0.30 }
+-- Un color por jugador; los claros llevan el número en oscuro
+local PALETTE = {
+    { 0.90, 0.28, 0.30 }, { 0.24, 0.56, 0.87 }, { 0.96, 0.85, 0.04, dark = true }, { 0.19, 0.64, 0.42 },
+    { 0.65, 0.44, 0.88 }, { 0.97, 0.53, 0.18, dark = true }, { 0.12, 0.71, 0.65, dark = true },
+    { 0.91, 0.24, 0.51 }, { 0.93, 0.90, 0.84, dark = true }, { 0.55, 0.42, 0.25 },
+}
+local REPEAT = { 0.05, 0.38, 0.17 }
+local GOLD = { 0.90, 0.78, 0.42 }
+local CREAM = { 0.95, 0.90, 0.77 }
+
+-- Medidas (ruleta de 300 px; las casillas van del 64 % al 90 % del radio)
+local SIZE = 300
+local R = SIZE / 2
+local R_NUM, R_TRACK, R_BALL_END = 117, 141, 102
 
 local frame, spinning, lastLaunch = nil, false, 0
 
@@ -49,13 +66,25 @@ local function GroupMembers()
         end
     end
     table.sort(list, function(a, b) return a.name < b.name end)
+    while #list > #PALETTE do table.remove(list) end -- como mucho 10 colores
     return list
 end
 
-local function Colorize(item)
-    local c = item.class and RAID_CLASS_COLORS[item.class]
-    if not c then return item.name end
-    return ("|cff%02x%02x%02x%s|r"):format(math.floor(c.r * 255), math.floor(c.g * 255), math.floor(c.b * 255), item.name)
+-- Reparte las 36 casillas: owner[k] = número de jugador, o nil si "se repite".
+-- Las casillas sobrantes se reparten por la rueda, no todas juntas.
+local function Assign(n)
+    local per = math.floor(POCKETS / n)
+    local extra = POCKETS - per * n
+    local isRepeat = {}
+    for j = 0, extra - 1 do isRepeat[math.floor((j + 0.5) * POCKETS / extra)] = true end
+    local owner, p = {}, 0
+    for k = 0, POCKETS - 1 do
+        if not isRepeat[k] then
+            owner[k] = p % n + 1
+            p = p + 1
+        end
+    end
+    return owner, per, extra
 end
 
 local function Disc(parent, layer, sub, size, color, alpha)
@@ -67,10 +96,17 @@ local function Disc(parent, layer, sub, size, color, alpha)
     return t
 end
 
+local function Font(parent, size, color, layer)
+    local fs = parent:CreateFontString(nil, layer or "OVERLAY")
+    fs:SetFont("Fonts\\FRIZQT__.TTF", size, "OUTLINE")
+    if color then fs:SetTextColor(color[1], color[2], color[3]) end
+    return fs
+end
+
 local function CreateRouletteFrame()
     local f = CreateFrame("Frame", "CalvitosGuildRoulette", UIParent, "BackdropTemplate")
-    f:SetSize(380, 470)
-    f:SetPoint("CENTER", 0, 60)
+    f:SetWidth(400)
+    f:SetPoint("CENTER", 0, 40)
     f:SetFrameStrata("DIALOG")
     f:SetMovable(true)
     f:EnableMouse(true)
@@ -78,195 +114,302 @@ local function CreateRouletteFrame()
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
     f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 2 })
-    f:SetBackdropColor(0.06, 0.05, 0.04, 0.96)
+    f:SetBackdropColor(0.08, 0.063, 0.047, 0.97)
     f:SetBackdropBorderColor(0.78, 0.64, 0.29, 1)
     f:Hide()
 
-    f.title = f:CreateFontString(nil, "OVERLAY")
-    f.title:SetFont("Fonts\\FRIZQT__.TTF", 20, "OUTLINE")
-    f.title:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
-    f.title:SetPoint("TOP", 0, -12)
+    f.title = Font(f, 22, GOLD)
+    f.title:SetPoint("TOP", 0, -14)
+    f.title:SetWidth(360)
+    f.title:SetWordWrap(false)
     f.title:SetText("CASINO CALVITOS")
-    f.reason = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    f.reason = Font(f, 12, { 0.66, 0.59, 0.48 })
     f.reason:SetPoint("TOP", f.title, "BOTTOM", 0, -4)
-    f.reason:SetWidth(350)
+    f.reason:SetWidth(370)
     f.reason:SetWordWrap(false)
 
-    -- La rueda: madera, pista de la bola, casillas, tapete y centro
-    local wheel = CreateFrame("Frame", nil, f)
-    wheel:SetSize(R_RIM * 2, R_RIM * 2)
-    wheel:SetPoint("TOP", 0, -64)
-    f.wheel = wheel
-    Disc(wheel, "BACKGROUND", 0, R_RIM * 2 + 6, GOLD)
-    Disc(wheel, "BACKGROUND", 1, R_RIM * 2, { 0.32, 0.18, 0.08 })
-    Disc(wheel, "BORDER", 0, R_TRACK * 2, { 0.14, 0.09, 0.05 })
-    Disc(wheel, "BORDER", 1, (R_POCKET + 14) * 2, GOLD, 0.6)
-    Disc(wheel, "BORDER", 2, (R_POCKET + 13) * 2, { 0.10, 0.07, 0.04 })
-    Disc(wheel, "ARTWORK", 0, R_FELT * 2, GREEN)
-    Disc(wheel, "ARTWORK", 1, R_HUB * 2 + 4, GOLD)
-    Disc(wheel, "ARTWORK", 2, R_HUB * 2, { 0.55, 0.42, 0.15 })
-    local logo = wheel:CreateTexture(nil, "ARTWORK", nil, 3)
-    logo:SetSize(R_HUB * 2 - 6, R_HUB * 2 - 6)
+    -- La rueda
+    local w = CreateFrame("Frame", nil, f)
+    w:SetSize(SIZE, SIZE)
+    w:SetPoint("TOP", 0, -62)
+    f.wheel = w
+    Disc(w, "BACKGROUND", 0, SIZE + 4, GOLD)
+    Disc(w, "BACKGROUND", 1, SIZE - 2, { 0.35, 0.20, 0.09 })
+    Disc(w, "BORDER", 0, R_TRACK * 2 + 10, { 0.10, 0.07, 0.04 })
+    Disc(w, "BORDER", 1, 196, GOLD)
+    Disc(w, "ARTWORK", 0, 192, { 0.07, 0.30, 0.15 })
+    Disc(w, "ARTWORK", 1, 120, { 0.09, 0.36, 0.19 })
+    Disc(w, "OVERLAY", 0, 46, GOLD)
+    Disc(w, "OVERLAY", 1, 40, { 0.42, 0.31, 0.11 })
+    local logo = w:CreateTexture(nil, "OVERLAY", nil, 2)
+    logo:SetSize(36, 36)
     logo:SetPoint("CENTER")
     logo:SetTexture(ns.LOGO)
     if logo.SetMask then logo:SetMask(MASK) end
 
-    -- Marcador arriba: donde cae la bola ganadora
-    local pointer = wheel:CreateTexture(nil, "OVERLAY", nil, 2)
+    -- Casillas y números
+    f.pockets, f.nums = {}, {}
+    for k = 0, POCKETS - 1 do
+        local t = w:CreateTexture(nil, "BORDER", nil, 2)
+        t:SetTexture(WEDGE)
+        t:SetAllPoints(w)
+        f.pockets[k] = t
+        local num = Font(w, 10, nil, "ARTWORK")
+        num:SetText(ORDER[k + 1])
+        f.nums[k] = num
+    end
+
+    -- Marcador arriba y bola
+    local pointer = w:CreateTexture(nil, "OVERLAY", nil, 3)
     pointer:SetColorTexture(GOLD[1], GOLD[2], GOLD[3])
-    pointer:SetSize(14, 14)
-    pointer:SetPoint("CENTER", 0, R_RIM + 2)
+    pointer:SetSize(12, 12)
+    pointer:SetPoint("CENTER", 0, R + 1)
     pointer:SetRotation(math.pi / 4)
+    f.ball = Disc(w, "OVERLAY", 5, 11, { 0.96, 0.95, 0.92 })
+    f.shine = Disc(w, "OVERLAY", 6, 4, { 1, 1, 1 })
 
-    -- La bola
-    f.ball = Disc(wheel, "OVERLAY", 5, 11, { 0.97, 0.97, 0.95 })
-    f.ballShine = Disc(wheel, "OVERLAY", 6, 4, { 1, 1, 1 })
+    f.result = Font(f, 18, GOLD)
+    f.result:SetPoint("TOP", w, "BOTTOM", 0, -12)
+    f.result:SetWidth(380)
 
-    f.pockets, f.names = {}, {}
+    -- Leyenda
+    local lh = Font(f, 10, { 0.78, 0.64, 0.29 })
+    lh:SetPoint("TOPLEFT", 22, -404)
+    lh:SetText("LEYENDA")
+    local lh2 = Font(f, 10, { 0.56, 0.50, 0.41 })
+    lh2:SetPoint("TOPRIGHT", -22, -404)
+    lh2:SetText("Todos tienen la misma probabilidad")
+    local line = f:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(0.23, 0.18, 0.11)
+    line:SetPoint("TOPLEFT", 22, -418)
+    line:SetPoint("TOPRIGHT", -22, -418)
+    line:SetHeight(1)
+    f.legend = {}
 
-    f.result = f:CreateFontString(nil, "OVERLAY")
-    f.result:SetFont("Fonts\\FRIZQT__.TTF", 18, "OUTLINE")
-    f.result:SetPoint("BOTTOM", 0, 44)
-    f.result:SetWidth(350)
-    f.sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    f.sub:SetPoint("BOTTOM", 0, 20)
+    f.footer = Font(f, 10, { 0.49, 0.44, 0.35 })
+    f.footer:SetPoint("BOTTOM", 0, 12)
 
     local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -2, -2)
     return f
 end
 
--- Prepara una casilla y un nombre por jugador
-local function Setup(list)
-    local n = #list
-    local w = frame.wheel
-    local chip = math.max(8, math.min(24, TAU * R_POCKET / n * 0.8))
-    local fontSize = n <= 6 and 12 or n <= 10 and 10 or 8
-    for i = 1, math.max(n, #frame.pockets) do
-        local p, label = frame.pockets[i], frame.names[i]
-        if i <= n then
-            if not p then
-                p = w:CreateTexture(nil, "ARTWORK", nil, 4)
-                if p.SetMask then p:SetMask(MASK) end
-                frame.pockets[i] = p
-                label = w:CreateFontString(nil, "OVERLAY")
-                frame.names[i] = label
-            end
-            local color = i % 2 == 1 and RED or BLACK
-            if n % 2 == 1 and i == n then color = GREEN end -- impar: la última, verde como el 0
-            p:SetColorTexture(color[1], color[2], color[3])
-            p:SetSize(chip, chip)
-            p.base = color
-            label:SetFont("Fonts\\FRIZQT__.TTF", fontSize, "OUTLINE")
-            local name = list[i].name
-            if n > 10 then name = name:sub(1, 5):gsub("[\192-\255][\128-\191]*$", "") end
-            label:SetText(n > 20 and "" or Colorize({ name = name, class = list[i].class }))
-            label:SetAlpha(1)
-            p:Show(); label:Show()
-        elseif p then
-            p:Hide(); label:Hide()
-        end
-    end
+local function LegendRow(i)
+    local row = frame.legend[i]
+    if row then return row end
+    row = CreateFrame("Frame", nil, frame)
+    row:SetSize(170, 20)
+    row.bg = row:CreateTexture(nil, "BACKGROUND")
+    row.bg:SetAllPoints()
+    row.dot = row:CreateTexture(nil, "ARTWORK")
+    row.dot:SetSize(13, 13)
+    row.dot:SetPoint("LEFT", 4, 0)
+    if row.dot.SetMask then row.dot:SetMask(MASK) end
+    row.name = Font(row, 12)
+    row.name:SetPoint("LEFT", row.dot, "RIGHT", 7, 0)
+    row.name:SetWidth(105)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
+    row.count = Font(row, 10, { 0.66, 0.59, 0.48 })
+    row.count:SetPoint("RIGHT", -4, 0)
+    frame.legend[i] = row
+    return row
 end
 
-local function Place(tex, angle, radius)
-    tex:ClearAllPoints()
-    tex:SetPoint("CENTER", frame.wheel, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+-- Prepara colores, números y leyenda para este grupo
+local function Setup(list)
+    local n = #list
+    local owner, per, extra = Assign(n)
+    for k = 0, POCKETS - 1 do
+        local c = owner[k] and PALETTE[owner[k]] or REPEAT
+        frame.pockets[k]:SetVertexColor(c[1], c[2], c[3])
+        frame.pockets[k]:SetAlpha(1)
+        frame.nums[k]:SetTextColor(c.dark and 0.08 or 1, c.dark and 0.06 or 1, c.dark and 0.05 or 1)
+        frame.nums[k]:SetAlpha(1)
+    end
+
+    local entries = {}
+    for i, m in ipairs(list) do entries[#entries + 1] = { name = m.name, color = PALETTE[i], count = per } end
+    if extra > 0 then entries[#entries + 1] = { name = "Se repite", color = REPEAT, count = extra } end
+    for i, e in ipairs(entries) do
+        local row = LegendRow(i)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", (i - 1) % 2 == 0 and 22 or 208, -424 - math.floor((i - 1) / 2) * 22)
+        row.dot:SetColorTexture(e.color[1], e.color[2], e.color[3])
+        row.name:SetText(e.name)
+        row.name:SetTextColor(CREAM[1], CREAM[2], CREAM[3])
+        row.count:SetText(e.count .. " núm.")
+        row.bg:SetColorTexture(0, 0, 0, 0)
+        row:SetAlpha(1)
+        row:Show()
+    end
+    for i = #entries + 1, #frame.legend do frame.legend[i]:Hide() end
+    frame:SetHeight(424 + math.ceil(#entries / 2) * 22 + 34)
+    return owner, entries
+end
+
+local function Place(region, angle, radius)
+    region:ClearAllPoints()
+    region:SetPoint("CENTER", frame.wheel, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+end
+
+local function DrawWheel(rot)
+    for k = 0, POCKETS - 1 do
+        local a = TOP - k * SEG + rot
+        frame.pockets[k]:SetRotation(a - TOP)
+        Place(frame.nums[k], a, R_NUM)
+    end
 end
 
 local function EaseOut(t, p) return 1 - (1 - t) ^ p end
 
--- Lanza la animación. Termina siempre en el ganador.
-local function Spin(list, winnerName, reason, launcher, onDone)
-    local winner
-    for i, item in ipairs(list) do if item.name == winnerName then winner = i end end
-    if not winner then
-        list[#list + 1] = { name = winnerName }
-        winner = #list
-    end
+-- Anima las tiradas (una o varias si cae en "se repite"). La última cae en el ganador.
+local function Spin(list, rolls, winnerName, reason, launcher, onDone)
     if not frame then frame = CreateRouletteFrame() end
+    local owner, entries = Setup(list)
+    local winnerIndex
+    for i, m in ipairs(list) do if m.name == winnerName then winnerIndex = i end end
+    -- Si mi grupo no coincide del todo con el de quien lanzó, la última tirada
+    -- cae en una casilla del ganador para que el resultado sea el mismo.
+    if winnerIndex and owner[rolls[#rolls]] ~= winnerIndex then
+        for k = 0, POCKETS - 1 do if owner[k] == winnerIndex then rolls[#rolls] = k break end end
+    end
+
     spinning = true
-    local n = #list
-    local seg = TAU / n
-    Setup(list)
-    frame.reason:SetText(reason ~= "" and ("«" .. reason .. "»") or "")
+    -- Si se lanzó con una pregunta, la pregunta es el título de la ruleta
+    if reason ~= "" then
+        frame.title:SetFont("Fonts\\FRIZQT__.TTF", #reason > 30 and 16 or 21, "OUTLINE")
+        frame.title:SetText(reason)
+        frame.reason:SetText("Casino Calvitos")
+    else
+        frame.title:SetFont("Fonts\\FRIZQT__.TTF", 22, "OUTLINE")
+        frame.title:SetText("CASINO CALVITOS")
+        frame.reason:SetText("")
+    end
     frame.result:SetText("")
-    frame.sub:SetText("Lanzada por " .. launcher)
+    frame.footer:SetText("Lanzada por " .. launcher .. "  ·  /cg ruleta")
     frame:SetAlpha(1)
     frame:Show()
 
-    -- La rueda gira hacia un lado y acaba con el ganador arriba; la bola
-    -- gira hacia el otro y acaba también arriba, dentro de su casilla.
-    local top = math.pi / 2
-    local wheelTurn = 4 * TAU + (winner - 1) * seg
-    local ballTurn = 9 * TAU
-    local t, lastPocket, lastTick = 0, nil, 0
+    local base, roll = 0, 0
+    local Next
 
-    local function Draw(progress)
-        local rot = wheelTurn * EaseOut(progress, 3)
-        for i = 1, n do
-            local a = top - (i - 1) * seg + rot -- al final, el ganador queda arriba
-            Place(frame.pockets[i], a, R_POCKET)
-            Place(frame.names[i], a, R_NAME)
-        end
-        local b = top + ballTurn * (1 - EaseOut(progress, 2.2))
-        -- La bola corre por la pista y al final se mete en las casillas
-        local drop = progress < 0.72 and 0 or math.min(1, (progress - 0.72) / 0.2)
-        local bounce = drop > 0 and drop < 1 and math.abs(math.sin(drop * math.pi * 3)) * 6 * (1 - drop) or 0
-        local r = R_TRACK - 6 - (R_TRACK - 6 - R_POCKET) * drop + bounce
-        Place(frame.ball, b, r)
-        frame.ballShine:ClearAllPoints()
-        frame.ballShine:SetPoint("CENTER", frame.wheel, "CENTER", math.cos(b) * r - 2, math.sin(b) * r + 2)
-        -- Clic cada vez que la bola pasa por una casilla
-        local pocket = math.floor((b - rot) / seg)
-        if pocket ~= lastPocket and GetTime() - lastTick > 0.06 then
-            lastPocket, lastTick = pocket, GetTime()
-            if progress < 0.97 then PlaySound(856) end
-        end
-    end
-
-    Draw(0)
-    frame:SetScript("OnUpdate", function(self, dt)
-        t = t + dt
-        local progress = math.min(1, t / DURATION)
-        Draw(progress)
-        if progress < 1 then return end
-        self:SetScript("OnUpdate", nil)
-
-        -- Ganador: casilla dorada y el resto apagado
-        for i = 1, n do
-            if i == winner then
-                frame.pockets[i]:SetColorTexture(GOLD[1], GOLD[2], GOLD[3])
-            else
-                frame.names[i]:SetAlpha(0.3)
+    local function Finish()
+        local k = rolls[#rolls]
+        local p = owner[k]
+        for j = 0, POCKETS - 1 do
+            if owner[j] ~= p then
+                frame.pockets[j]:SetAlpha(0.3)
+                frame.nums[j]:SetAlpha(0.3)
             end
         end
-        self.result:SetText("¡Le ha tocado a " .. Colorize(list[winner]) .. "!")
+        for i, row in ipairs(frame.legend) do
+            if row:IsShown() then
+                local win = i == p
+                row:SetAlpha(win and 1 or 0.5)
+                if win then
+                    row.bg:SetColorTexture(0.165, 0.13, 0.08)
+                    row.name:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
+                end
+            end
+        end
+        frame.result:SetText(("|cffffffff%d|r  ·  ¡Le ha tocado a %s!"):format(ORDER[k + 1], entries[p] and entries[p].name or winnerName))
         PlaySound(888)
         if onDone then onDone() end
         C_Timer.After(HOLD, function()
             spinning = false
-            UIFrameFadeOut(self, 1, 1, 0)
-            C_Timer.After(1, function() if not spinning then self:Hide() end end)
+            UIFrameFadeOut(frame, 1, 1, 0)
+            C_Timer.After(1, function() if not spinning then frame:Hide() end end)
         end)
+    end
+
+    Next = function()
+        roll = roll + 1
+        local target = rolls[roll]
+        frame.result:SetText(roll > 1 and ("Tirada " .. roll) or "")
+        -- La rueda acaba con la casilla elegida arriba; la bola también acaba arriba
+        local turn = 4 * TAU + ((target * SEG - base) % TAU)
+        local ballTurn = 9 * TAU
+        local t, lastPocket, lastTick = 0, nil, 0
+        frame:SetScript("OnUpdate", function(self, dt)
+            t = t + dt
+            local progress = math.min(1, t / DURATION)
+            local rot = base + turn * EaseOut(progress, 3)
+            DrawWheel(rot)
+            local b = TOP + ballTurn * (1 - EaseOut(progress, 2.2))
+            local drop = progress < 0.72 and 0 or math.min(1, (progress - 0.72) / 0.2)
+            local bounce = (drop > 0 and drop < 1) and math.abs(math.sin(drop * math.pi * 3)) * 6 * (1 - drop) or 0
+            local r = R_TRACK - (R_TRACK - R_BALL_END) * drop + bounce
+            Place(frame.ball, b, r)
+            frame.shine:ClearAllPoints()
+            frame.shine:SetPoint("CENTER", frame.wheel, "CENTER", math.cos(b) * r - 2, math.sin(b) * r + 2)
+            local pocket = math.floor((b - rot) / SEG)
+            if pocket ~= lastPocket and GetTime() - lastTick > 0.06 then
+                lastPocket, lastTick = pocket, GetTime()
+                if progress < 0.97 then PlaySound(856) end
+            end
+            if progress < 1 then return end
+            self:SetScript("OnUpdate", nil)
+            base = (base + turn) % TAU
+            if roll < #rolls then
+                frame.result:SetText(("|cff4fc36e%d|r  ·  ¡Casilla verde! Se repite la tirada…"):format(ORDER[target + 1]))
+                PlaySound(847)
+                C_Timer.After(REPEAT_PAUSE, Next)
+            else
+                Finish()
+            end
+        end)
+    end
+
+    DrawWheel(0)
+    Next()
+end
+
+-- Tiradas hasta caer en un jugador (como mucho MAX_ROLLS)
+local function Roll(owner)
+    local rolls = {}
+    repeat
+        rolls[#rolls + 1] = math.random(POCKETS) - 1
+    until owner[rolls[#rolls]] or #rolls >= MAX_ROLLS
+    if not owner[rolls[#rolls]] then
+        local valid = {}
+        for k = 0, POCKETS - 1 do if owner[k] then valid[#valid + 1] = k end end
+        rolls[#rolls] = valid[math.random(#valid)]
+    end
+    return rolls
+end
+
+local function Launch(list, reason, launcher, channel)
+    local owner = Assign(#list)
+    local rolls = Roll(owner)
+    local winner = list[owner[rolls[#rolls]]].name
+    if channel then
+        C_ChatInfo.SendAddonMessage(PREFIX, ("U|%s|%s|%s"):format(table.concat(rolls, ","), winner, reason), channel)
+    end
+    Spin(list, rolls, winner, reason, launcher, channel and function()
+        local text = reason ~= "" and ("[Ruleta] %s → ¡%s!"):format(reason, winner)
+            or ("[Ruleta] ¡Le ha tocado a %s!"):format(winner)
+        SendChatMessage(text, channel)
     end)
 end
 
 -- /cg ruleta [motivo]
 function ns.Roulette(reason)
-    local channel = GroupChannel()
-    -- /cg ruleta prueba: tirada de demostración solo para ti, sin grupo
-    if strlower(reason or "") == "prueba" then
-        if spinning then return end
-        local _, class = UnitClass("player")
-        local list = { { name = ns.ShortName(UnitName("player")), class = class } }
-        for _, d in ipairs({ { "Thrall", "SHAMAN" }, { "Jaina", "MAGE" }, { "Uther", "PALADIN" }, { "Valeera", "ROGUE" } }) do
-            list[#list + 1] = { name = d[1], class = d[2] }
-        end
-        table.sort(list, function(a, b) return a.name < b.name end)
-        Spin(list, list[math.random(#list)].name, "Tirada de prueba", "ti")
+    reason = reason or ""
+    if spinning then
+        ns.Print("espera a que termine la ruleta anterior.")
         return
     end
+    -- /cg ruleta prueba: tirada de demostración solo para ti, sin grupo
+    if strlower(reason) == "prueba" then
+        local _, class = UnitClass("player")
+        local list = { { name = ns.ShortName(UnitName("player")), class = class } }
+        for _, d in ipairs({ "Thrall", "Jaina", "Uther", "Valeera" }) do list[#list + 1] = { name = d } end
+        table.sort(list, function(a, b) return a.name < b.name end)
+        Launch(list, "¿A quién le tocará el cofre?", "ti (prueba)")
+        return
+    end
+    local channel = GroupChannel()
     if not channel then
         ns.Print("tienes que estar en un grupo para usar la ruleta.")
         return
@@ -276,20 +419,9 @@ function ns.Roulette(reason)
         ns.Print("hacen falta al menos 2 personas en el grupo.")
         return
     end
-    if spinning or GetTime() - lastLaunch < DURATION + 2 then
-        ns.Print("espera a que termine la ruleta anterior.")
-        return
-    end
+    if GetTime() - lastLaunch < 3 then return end
     lastLaunch = GetTime()
-    reason = ns.CleanText(reason, 80)
-    local winner = list[math.random(#list)].name
-    local me = ns.ShortName(UnitName("player"))
-    C_ChatInfo.SendAddonMessage(PREFIX, "R|" .. winner .. "|" .. reason, channel)
-    Spin(list, winner, reason, me, function()
-        local text = reason ~= "" and ("[Ruleta] %s → ¡le toca a %s!"):format(reason, winner)
-            or ("[Ruleta] ¡Le ha tocado a %s!"):format(winner)
-        SendChatMessage(text, channel)
-    end)
+    Launch(list, ns.CleanText(reason, 80), ns.ShortName(UnitName("player")), channel)
 end
 
 local ev = CreateFrame("Frame")
@@ -297,9 +429,15 @@ ev:RegisterEvent("CHAT_MSG_ADDON")
 ev:SetScript("OnEvent", function(_, _, prefix, msg, channel, sender)
     if prefix ~= PREFIX then return end
     if channel ~= "PARTY" and channel ~= "RAID" and channel ~= "INSTANCE_CHAT" then return end
-    local winner, reason = msg:match("^R|([^|]+)|(.*)$")
-    if not winner then return end
+    local rollText, winner, reason = msg:match("^U|([%d,]+)|([^|]+)|(.*)$")
+    if not rollText then return end
     sender = ns.ShortName(sender)
     if sender == ns.ShortName(UnitName("player")) or spinning then return end
-    Spin(GroupMembers(), winner, reason or "", sender)
+    local rolls = {}
+    for v in rollText:gmatch("%d+") do
+        local k = tonumber(v)
+        if k and k >= 0 and k < POCKETS then rolls[#rolls + 1] = k end
+    end
+    if #rolls == 0 then return end
+    Spin(GroupMembers(), rolls, winner, reason or "", sender)
 end)
