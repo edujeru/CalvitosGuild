@@ -3,6 +3,7 @@
 ## Notes: Addon de la hermandad Calvitos
 ## Version: 0.8.0
 ## SavedVariables: CalvitosGuildDB
+## X-Curse-Project-ID: 1849001
 
 CalvitosGuild.lua
 Comm.lua
