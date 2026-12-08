@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: CalvitosGuild
+## Notes: Addon de la hermandad Calvitos
+## Version: 0.8.0
+## SavedVariables: CalvitosGuildDB
+
+CalvitosGuild.lua
+Comm.lua
+Banner.lua
+Professions.lua
+Stats.lua
+LevelUp.lua
+Welcome.lua
+Entrance.lua
+Fall.lua
+Roulette.lua
+Orders.lua
+Window.lua
+Pages\Members.lua
+Pages\Professions.lua
+Pages\Orders.lua
+Pages\Dungeons.lua
+Pages\Ranking.lua

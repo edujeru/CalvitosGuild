@@ -1,0 +1,25 @@
+# Al subir una etiqueta de versión (p. ej. v0.8.1) empaqueta el addon y lo
+# publica en CurseForge y en GitHub Releases.
+name: Publicar versión
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Empaquetar y publicar
+        uses: BigWigsMods/packager@v2
