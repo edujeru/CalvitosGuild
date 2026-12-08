@@ -73,7 +73,7 @@ local HELP = {
     "/cg entradas - activar/desactivar ver las frases de los demás",
     "/cg encargos - abrir el tablón de encargos",
     "/cg encargo <texto> - pedir algo a cualquier profesión",
-    "/cg ruleta [motivo] - elegir al azar a alguien del grupo",
+    "/cg ruleta [motivo] - elegir al azar a alguien del grupo (prueba: demostración)",
     "/cg caidas - activar/desactivar avisos de muertes por caída",
     "/cg quien -ver quién tiene el addon y su versión",
     "/cg sync - enviar tus datos y pedir los de los demás",
