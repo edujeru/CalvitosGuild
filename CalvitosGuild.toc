@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: CalvitosGuild
 ## Notes: Addon de la hermandad Calvitos
-## Version: 0.9.0
+## Version: 0.10.0
 ## SavedVariables: CalvitosGuildDB
 ## X-Curse-Project-ID: 1849001
 
@@ -16,9 +16,11 @@ Entrance.lua
 Fall.lua
 Roulette.lua
 Orders.lua
+Suggestions.lua
 Window.lua
 Pages\Members.lua
 Pages\Professions.lua
 Pages\Orders.lua
 Pages\Dungeons.lua
 Pages\Ranking.lua
+Pages\Suggestions.lua

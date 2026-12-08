@@ -1,5 +1,9 @@
 # CalvitosGuild
 
+## 0.10.0
+- New **Suggestions** tab: guild members can post ideas to improve the addon and vote for the ones they like. Suggestions only travel through the guild channel, so only your guild sees them.
+- `/cg sugerencias` opens it, `/cg sugerencia <text>` posts one.
+
 ## 0.9.0
 - New casino roulette: 36 numbers in European wheel order, one color per group member, alternating around the wheel, with a legend of who owns each color.
 - When the numbers don't divide evenly, the leftover pockets are green: landing there re-spins. Everyone keeps the same odds.

@@ -44,6 +44,7 @@ local DEFAULTS = {
     fallAlerts = true,   -- avisos de muertes por caída
     orders = {},         -- tablón de encargos: "autor#id" -> encargo
     orderAlerts = true,  -- avisar de encargos para mis profesiones
+    suggestions = {},    -- buzón de sugerencias: hermandad -> "autor#id" -> sugerencia
 }
 
 ---------------------------------------------------------------------------
@@ -73,6 +74,8 @@ local HELP = {
     "/cg entradas - activar/desactivar ver las frases de los demás",
     "/cg encargos - abrir el tablón de encargos",
     "/cg encargo <texto> - pedir algo a cualquier profesión",
+    "/cg sugerencias - abrir el buzón de sugerencias del addon",
+    "/cg sugerencia <texto> - enviar una sugerencia a la hermandad",
     "/cg ruleta [pregunta] - ruleta entre los del grupo (/cg ruleta prueba: demostración)",
     "/cg caidas - activar/desactivar avisos de muertes por caída",
     "/cg quien -ver quién tiene el addon y su versión",
@@ -205,6 +208,10 @@ SlashCmdList["CALVITOSGUILD"] = function(msg)
         ns.OpenPage("Encargos")
     elseif cmd == "encargo" then
         if rawRest == "" then ns.OpenPage("Encargos") else ns.CreateOrder("Any", rawRest) end
+    elseif cmd == "sugerencias" then
+        ns.OpenPage("Sugerencias")
+    elseif cmd == "sugerencia" then
+        if rawRest == "" then ns.OpenPage("Sugerencias") else ns.AddSuggestion(rawRest) end
     elseif cmd == "ruleta" then
         ns.Roulette(rawRest)
     elseif cmd == "caidas" or cmd == "caídas" then
