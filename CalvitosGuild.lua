@@ -146,6 +146,16 @@ end
 ---------------------------------------------------------------------------
 -- Carga
 ---------------------------------------------------------------------------
+-- Diagnóstico: si el juego bloquea una acción de este addon, dice cuál fue
+local blocked = CreateFrame("Frame")
+blocked:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+blocked:RegisterEvent("ADDON_ACTION_BLOCKED")
+blocked:SetScript("OnEvent", function(_, event, addon, func)
+    if addon ~= ADDON_NAME then return end
+    Print(("|cffff5555acción bloqueada|r (%s): %s. Pásale este mensaje al creador del addon."):format(
+        event == "ADDON_ACTION_FORBIDDEN" and "prohibida" or "en combate", tostring(func)))
+end)
+
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 
