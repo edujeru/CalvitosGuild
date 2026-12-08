@@ -7,8 +7,9 @@
 local _, ns = ...
 
 local PREFIX = "CalvitosGuild"
-local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
-local WEDGE = "Interface\\AddOns\\CalvitosGuild\\Media\\wedge"
+local MEDIA = "Interface\\AddOns\\CalvitosGuild\\Media\\"
+local WEDGE, CIRCLE = MEDIA .. "wedge", MEDIA .. "circle"
+local TITLE_FONT = "Fonts\\MORPHEUS.TTF"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local TAU, TOP = math.pi * 2, math.pi / 2
 local POCKETS = 36
@@ -87,18 +88,20 @@ local function Assign(n)
     return owner, per, extra
 end
 
-local function Disc(parent, layer, sub, size, color, alpha)
+-- Círculo de un color (o una textura redonda ya pintada: color = nil)
+local function Disc(parent, layer, sub, size, color, alpha, file)
     local t = parent:CreateTexture(nil, layer, nil, sub)
-    t:SetColorTexture(color[1], color[2], color[3], alpha or 1)
+    t:SetTexture(file or CIRCLE)
+    if color then t:SetVertexColor(color[1], color[2], color[3]) end
+    t:SetAlpha(alpha or 1)
     t:SetSize(size, size)
     t:SetPoint("CENTER")
-    if t.SetMask then t:SetMask(MASK) end
     return t
 end
 
-local function Font(parent, size, color, layer)
+local function Font(parent, size, color, layer, font)
     local fs = parent:CreateFontString(nil, layer or "OVERLAY")
-    fs:SetFont("Fonts\\FRIZQT__.TTF", size, "OUTLINE")
+    fs:SetFont(font or "Fonts\\FRIZQT__.TTF", size, "OUTLINE")
     if color then fs:SetTextColor(color[1], color[2], color[3]) end
     return fs
 end
@@ -114,40 +117,37 @@ local function CreateRouletteFrame()
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
     f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 2 })
-    f:SetBackdropColor(0.08, 0.063, 0.047, 0.97)
+    f:SetBackdropColor(0.078, 0.063, 0.047, 0.97)
     f:SetBackdropBorderColor(0.78, 0.64, 0.29, 1)
     f:Hide()
 
-    f.title = Font(f, 22, GOLD)
+    f.title = Font(f, 24, GOLD, nil, TITLE_FONT)
     f.title:SetPoint("TOP", 0, -14)
-    f.title:SetWidth(360)
+    f.title:SetWidth(350)
     f.title:SetWordWrap(false)
-    f.title:SetText("CASINO CALVITOS")
-    f.reason = Font(f, 12, { 0.66, 0.59, 0.48 })
-    f.reason:SetPoint("TOP", f.title, "BOTTOM", 0, -4)
-    f.reason:SetWidth(370)
-    f.reason:SetWordWrap(false)
+    f.reason = Font(f, 10, { 0.66, 0.59, 0.48 })
+    f.reason:SetPoint("TOP", f.title, "BOTTOM", 0, -3)
 
-    -- La rueda
+    -- La rueda, de fuera a dentro: oro, madera, pista, casillas, aro, tapete, estrella, centro
     local w = CreateFrame("Frame", nil, f)
     w:SetSize(SIZE, SIZE)
-    w:SetPoint("TOP", 0, -62)
+    w:SetPoint("TOP", 0, -64)
     f.wheel = w
-    Disc(w, "BACKGROUND", 0, SIZE + 4, GOLD)
-    Disc(w, "BACKGROUND", 1, SIZE - 2, { 0.35, 0.20, 0.09 })
-    Disc(w, "BORDER", 0, R_TRACK * 2 + 10, { 0.10, 0.07, 0.04 })
-    Disc(w, "BORDER", 1, 196, GOLD)
-    Disc(w, "ARTWORK", 0, 192, { 0.07, 0.30, 0.15 })
-    Disc(w, "ARTWORK", 1, 120, { 0.09, 0.36, 0.19 })
-    Disc(w, "OVERLAY", 0, 46, GOLD)
+    Disc(w, "BACKGROUND", 0, 300, GOLD)
+    Disc(w, "BACKGROUND", 1, 292, nil, 1, MEDIA .. "wood")
+    Disc(w, "BORDER", 0, 274, { 0.54, 0.42, 0.16 })
+    Disc(w, "BORDER", 1, 271, { 0.10, 0.07, 0.04 })
+    Disc(w, "ARTWORK", 0, 196, GOLD)
+    Disc(w, "ARTWORK", 1, 190, nil, 1, MEDIA .. "felt")
+    local star = Disc(w, "ARTWORK", 2, 124, GOLD, 0.85, MEDIA .. "star")
+    star:SetVertexColor(0.78, 0.64, 0.29)
+    Disc(w, "OVERLAY", 0, 46, { 0.78, 0.64, 0.29 })
     Disc(w, "OVERLAY", 1, 40, { 0.42, 0.31, 0.11 })
-    local logo = w:CreateTexture(nil, "OVERLAY", nil, 2)
-    logo:SetSize(36, 36)
-    logo:SetPoint("CENTER")
-    logo:SetTexture(ns.LOGO)
-    if logo.SetMask then logo:SetMask(MASK) end
+    local c = Font(w, 18, CREAM, "OVERLAY", TITLE_FONT)
+    c:SetPoint("CENTER", 0, -1)
+    c:SetText("C")
 
-    -- Casillas y números
+    -- Casillas (un gajo girado y coloreado) y números
     f.pockets, f.nums = {}, {}
     for k = 0, POCKETS - 1 do
         local t = w:CreateTexture(nil, "BORDER", nil, 2)
@@ -161,28 +161,43 @@ local function CreateRouletteFrame()
 
     -- Marcador arriba y bola
     local pointer = w:CreateTexture(nil, "OVERLAY", nil, 3)
-    pointer:SetColorTexture(GOLD[1], GOLD[2], GOLD[3])
-    pointer:SetSize(12, 12)
-    pointer:SetPoint("CENTER", 0, R + 1)
+    pointer:SetColorTexture(0.90, 0.78, 0.42)
+    pointer:SetSize(11, 11)
+    pointer:SetPoint("CENTER", 0, R - 2)
     pointer:SetRotation(math.pi / 4)
-    f.ball = Disc(w, "OVERLAY", 5, 11, { 0.96, 0.95, 0.92 })
-    f.shine = Disc(w, "OVERLAY", 6, 4, { 1, 1, 1 })
+    f.ball = Disc(w, "OVERLAY", 5, 11, nil, 1, MEDIA .. "ball")
 
-    f.result = Font(f, 18, GOLD)
-    f.result:SetPoint("TOP", w, "BOTTOM", 0, -12)
-    f.result:SetWidth(380)
+    -- Mientras gira: texto; al final: ficha con el número y el ganador
+    f.status = Font(f, 14, { 0.66, 0.59, 0.48 })
+    f.status:SetPoint("TOP", w, "BOTTOM", 0, -22)
+    f.status:SetWidth(380)
+    local box = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    box:SetHeight(42)
+    box:SetPoint("TOP", w, "BOTTOM", 0, -10)
+    box:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+    box:SetBackdropColor(0.118, 0.094, 0.067, 1)
+    box:SetBackdropBorderColor(0.78, 0.64, 0.29, 1)
+    box.chip = Disc(box, "ARTWORK", 0, 30, CREAM)
+    box.chip:ClearAllPoints()
+    box.chip:SetPoint("LEFT", 12, 0)
+    box.num = Font(box, 12, nil, "OVERLAY")
+    box.num:SetPoint("CENTER", box.chip)
+    box.text = Font(box, 19, GOLD, "OVERLAY", TITLE_FONT)
+    box.text:SetPoint("LEFT", box.chip, "RIGHT", 10, 0)
+    box:Hide()
+    f.box = box
 
     -- Leyenda
     local lh = Font(f, 10, { 0.78, 0.64, 0.29 })
-    lh:SetPoint("TOPLEFT", 22, -404)
+    lh:SetPoint("TOPLEFT", 22, -430)
     lh:SetText("LEYENDA")
     local lh2 = Font(f, 10, { 0.56, 0.50, 0.41 })
-    lh2:SetPoint("TOPRIGHT", -22, -404)
+    lh2:SetPoint("TOPRIGHT", -22, -430)
     lh2:SetText("Todos tienen la misma probabilidad")
     local line = f:CreateTexture(nil, "ARTWORK")
     line:SetColorTexture(0.23, 0.18, 0.11)
-    line:SetPoint("TOPLEFT", 22, -418)
-    line:SetPoint("TOPRIGHT", -22, -418)
+    line:SetPoint("TOPLEFT", 22, -444)
+    line:SetPoint("TOPRIGHT", -22, -444)
     line:SetHeight(1)
     f.legend = {}
 
@@ -194,24 +209,36 @@ local function CreateRouletteFrame()
     return f
 end
 
+-- Muestra el resultado en la ficha
+local function ShowResult(color, number, text)
+    local box = frame.box
+    box.chip:SetVertexColor(color[1], color[2], color[3])
+    box.num:SetText(number)
+    box.num:SetTextColor(color.dark and 0.08 or 1, color.dark and 0.06 or 1, color.dark and 0.05 or 1)
+    box.text:SetText(text)
+    box:SetWidth(math.min(380, box.text:GetStringWidth() + 66))
+    frame.status:SetText("")
+    box:Show()
+end
+
 local function LegendRow(i)
     local row = frame.legend[i]
     if row then return row end
     row = CreateFrame("Frame", nil, frame)
-    row:SetSize(170, 20)
+    row:SetSize(170, 22)
     row.bg = row:CreateTexture(nil, "BACKGROUND")
     row.bg:SetAllPoints()
     row.dot = row:CreateTexture(nil, "ARTWORK")
-    row.dot:SetSize(13, 13)
-    row.dot:SetPoint("LEFT", 4, 0)
-    if row.dot.SetMask then row.dot:SetMask(MASK) end
+    row.dot:SetTexture(CIRCLE)
+    row.dot:SetSize(14, 14)
+    row.dot:SetPoint("LEFT", 5, 0)
     row.name = Font(row, 12)
     row.name:SetPoint("LEFT", row.dot, "RIGHT", 7, 0)
-    row.name:SetWidth(105)
+    row.name:SetWidth(100)
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
     row.count = Font(row, 10, { 0.66, 0.59, 0.48 })
-    row.count:SetPoint("RIGHT", -4, 0)
+    row.count:SetPoint("RIGHT", -5, 0)
     frame.legend[i] = row
     return row
 end
@@ -234,8 +261,8 @@ local function Setup(list)
     for i, e in ipairs(entries) do
         local row = LegendRow(i)
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", (i - 1) % 2 == 0 and 22 or 208, -424 - math.floor((i - 1) / 2) * 22)
-        row.dot:SetColorTexture(e.color[1], e.color[2], e.color[3])
+        row:SetPoint("TOPLEFT", (i - 1) % 2 == 0 and 22 or 208, -450 - math.floor((i - 1) / 2) * 24)
+        row.dot:SetVertexColor(e.color[1], e.color[2], e.color[3])
         row.name:SetText(e.name)
         row.name:SetTextColor(CREAM[1], CREAM[2], CREAM[3])
         row.count:SetText(e.count .. " núm.")
@@ -244,7 +271,7 @@ local function Setup(list)
         row:Show()
     end
     for i = #entries + 1, #frame.legend do frame.legend[i]:Hide() end
-    frame:SetHeight(424 + math.ceil(#entries / 2) * 22 + 34)
+    frame:SetHeight(450 + math.ceil(#entries / 2) * 24 + 32)
     return owner, entries
 end
 
@@ -278,15 +305,16 @@ local function Spin(list, rolls, winnerName, reason, launcher, onDone)
     spinning = true
     -- Si se lanzó con una pregunta, la pregunta es el título de la ruleta
     if reason ~= "" then
-        frame.title:SetFont("Fonts\\FRIZQT__.TTF", #reason > 30 and 16 or 21, "OUTLINE")
+        frame.title:SetFont(TITLE_FONT, #reason > 30 and 18 or 24, "OUTLINE")
         frame.title:SetText(reason)
         frame.reason:SetText("Casino Calvitos")
     else
-        frame.title:SetFont("Fonts\\FRIZQT__.TTF", 22, "OUTLINE")
+        frame.title:SetFont(TITLE_FONT, 26, "OUTLINE")
         frame.title:SetText("CASINO CALVITOS")
         frame.reason:SetText("")
     end
-    frame.result:SetText("")
+    frame.box:Hide()
+    frame.status:SetText("La bola está girando…")
     frame.footer:SetText("Lanzada por " .. launcher .. "  ·  /cg ruleta")
     frame:SetAlpha(1)
     frame:Show()
@@ -313,7 +341,7 @@ local function Spin(list, rolls, winnerName, reason, launcher, onDone)
                 end
             end
         end
-        frame.result:SetText(("|cffffffff%d|r  ·  ¡Le ha tocado a %s!"):format(ORDER[k + 1], entries[p] and entries[p].name or winnerName))
+        ShowResult(PALETTE[p] or REPEAT, ORDER[k + 1], "¡Le ha tocado a " .. (entries[p] and entries[p].name or winnerName) .. "!")
         PlaySound(888)
         if onDone then onDone() end
         C_Timer.After(HOLD, function()
@@ -326,7 +354,8 @@ local function Spin(list, rolls, winnerName, reason, launcher, onDone)
     Next = function()
         roll = roll + 1
         local target = rolls[roll]
-        frame.result:SetText(roll > 1 and ("Tirada " .. roll) or "")
+        frame.box:Hide()
+        frame.status:SetText(roll > 1 and ("Tirada " .. roll .. ": la bola está girando…") or "La bola está girando…")
         -- La rueda acaba con la casilla elegida arriba; la bola también acaba arriba
         local turn = 4 * TAU + ((target * SEG - base) % TAU)
         local ballTurn = 9 * TAU
@@ -341,8 +370,6 @@ local function Spin(list, rolls, winnerName, reason, launcher, onDone)
             local bounce = (drop > 0 and drop < 1) and math.abs(math.sin(drop * math.pi * 3)) * 6 * (1 - drop) or 0
             local r = R_TRACK - (R_TRACK - R_BALL_END) * drop + bounce
             Place(frame.ball, b, r)
-            frame.shine:ClearAllPoints()
-            frame.shine:SetPoint("CENTER", frame.wheel, "CENTER", math.cos(b) * r - 2, math.sin(b) * r + 2)
             local pocket = math.floor((b - rot) / SEG)
             if pocket ~= lastPocket and GetTime() - lastTick > 0.06 then
                 lastPocket, lastTick = pocket, GetTime()
@@ -352,7 +379,7 @@ local function Spin(list, rolls, winnerName, reason, launcher, onDone)
             self:SetScript("OnUpdate", nil)
             base = (base + turn) % TAU
             if roll < #rolls then
-                frame.result:SetText(("|cff4fc36e%d|r  ·  ¡Casilla verde! Se repite la tirada…"):format(ORDER[target + 1]))
+                ShowResult(REPEAT, ORDER[target + 1], "¡Casilla verde! Se repite…")
                 PlaySound(847)
                 C_Timer.After(REPEAT_PAUSE, Next)
             else
