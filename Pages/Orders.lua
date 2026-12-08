@@ -11,9 +11,10 @@ local page = {
     name = "Encargos",
     footer = "Los encargos caducan a los 14 días  ·  Máximo 5 abiertos por persona",
 }
-local selectedProf, mode = "Any", 1
-local content, empty, edit, profLabel
-local profButtons, rows = {}, {}
+local HISTORY = 4 -- modo del filtro "Histórico"
+local selectedProf, mode, histMine = "Any", 1, false
+local content, empty, edit, profLabel, toggle, histToggle, alertCheck, hdrOpen, hdrHist
+local profButtons, rows, hrows = {}, {}, {}
 
 local function Ago(t)
     local d = math.max(0, time() - t)
@@ -21,6 +22,23 @@ local function Ago(t)
     if d < 86400 then return ("hace %d h"):format(math.floor(d / 3600)) end
     return ("hace %d d"):format(math.floor(d / 86400))
 end
+
+-- Diferencia entre la apertura y el cierre: "45 min", "5 h 20 min", "3 d 2 h"
+local function Duration(secs)
+    secs = math.max(0, secs)
+    local d, h, m = math.floor(secs / 86400), math.floor(secs % 86400 / 3600), math.floor(secs % 3600 / 60)
+    if d > 0 then return h > 0 and ("%d d %d h"):format(d, h) or ("%d d"):format(d) end
+    if h > 0 then return m > 0 and ("%d h %d min"):format(h, m) or ("%d h"):format(h) end
+    return ("%d min"):format(math.max(1, m))
+end
+
+local function Date(t) return date("%d/%m %H:%M", t) end
+
+local STATUS = {
+    d = { "Entregado", { 0.45, 0.85, 0.45 } },
+    c = { "Cancelado", { 0.85, 0.40, 0.35 } },
+    e = { "Caducado",  { 0.55, 0.52, 0.45 } },
+}
 
 local function OfferNames(o)
     local names = {}
@@ -82,7 +100,7 @@ local function GetRow(i)
         if not o then return end
         local me = ns.ShortName(UnitName("player"))
         if o.author == me then
-            ns.CloseOrder(o)
+            ns.ShowCloseOrder(o)
         elseif o.offers[me] then
             StaticPopup_Show("CALVITOS_ORDER_SENT", o.author, nil, o)
         else
@@ -122,6 +140,73 @@ local function GetRow(i)
         if o and o.author ~= ns.ShortName(UnitName("player")) then ChatFrame_OpenChat("/w " .. o.author .. " ") end
     end)
     rows[i] = r
+    return r
+end
+
+local function Reorder(h)
+    if ns.CreateOrder(h.prof, h.text) then
+        mode = 3
+        toggle:SetValue(3)
+        page:Refresh()
+    end
+end
+
+local function GetHistRow(i)
+    if hrows[i] then return hrows[i] end
+    local r = UI.Row(content, i, ROW_H)
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetSize(26, 26)
+    r.icon:SetPoint("LEFT", 8, 0)
+    r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    r.text = UI.Font(r, "GameFontHighlight", C.text, 13)
+    r.text:SetPoint("TOPLEFT", X.text, -6)
+    r.text:SetWidth(345)
+    r.text:SetJustifyH("LEFT")
+    r.sub = UI.Font(r, nil, C.faint)
+    r.sub:SetPoint("TOPLEFT", r.text, "BOTTOMLEFT", 0, -3)
+    r.sub:SetWidth(345)
+    r.sub:SetJustifyH("LEFT")
+    r.author = UI.Font(r, "GameFontHighlight", nil, 12)
+    r.author:SetPoint("LEFT", X.author, 0)
+    r.author:SetWidth(105)
+    r.author:SetJustifyH("LEFT")
+    r.who = UI.Font(r, "GameFontHighlight", nil, 12)
+    r.who:SetPoint("TOPLEFT", X.offers, -6)
+    r.who:SetWidth(120)
+    r.who:SetJustifyH("LEFT")
+    r.dur = UI.Font(r, nil, C.faint)
+    r.dur:SetPoint("TOPLEFT", r.who, "BOTTOMLEFT", 0, -3)
+
+    r.button = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
+    r.button:SetSize(108, 22)
+    r.button:SetPoint("RIGHT", -6, 0)
+    r.button:SetScript("OnClick", function(self)
+        local h = self:GetParent().data
+        if h then Reorder(h) end
+    end)
+
+    r:SetScript("OnEnter", function(self)
+        local h = self.data
+        if not h then return end
+        local st = STATUS[h.status] or STATUS.c
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(ns.ProfName(h.prof), 1, 0.82, 0)
+        GameTooltip:AddLine(h.text, 1, 1, 1, true)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine("Lo pidió", h.author, 0.7, 0.7, 0.7, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Abierto", date("%d/%m/%Y %H:%M", h.id), 0.7, 0.7, 0.7, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Cerrado", date("%d/%m/%Y %H:%M", h.closed), 0.7, 0.7, 0.7, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Tiempo", Duration(h.closed - h.id), 0.7, 0.7, 0.7, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Resultado", st[1], 0.7, 0.7, 0.7, st[2][1], st[2][2], st[2][3])
+        if #h.resolvers > 0 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine("Lo hizo:", 0.45, 0.85, 0.45)
+            for _, n in ipairs(h.resolvers) do GameTooltip:AddLine("  " .. n, 1, 1, 1) end
+        end
+        GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    hrows[i] = r
     return r
 end
 
@@ -180,22 +265,39 @@ function page:Create(f)
     publish:SetScript("OnClick", Submit)
 
     -- Filtro y avisos
-    local toggle = UI.Toggle(f, { "Todos", "Para mí", "Míos" }, function(i)
+    toggle = UI.Toggle(f, { "Todos", "Para mí", "Míos", "Histórico" }, function(i)
         mode = i
         page:Refresh()
     end)
     toggle:SetPoint("TOPLEFT", 14, -108)
-    local check = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+
+    -- Filtro del histórico (sustituye al aviso cuando se mira el histórico)
+    histToggle = UI.Toggle(f, { "Todos", "Los míos" }, function(i)
+        histMine = i == 2
+        page:Refresh()
+    end)
+    histToggle:SetPoint("TOPRIGHT", -14, -108)
+
+    alertCheck = CreateFrame("Frame", nil, f)
+    alertCheck:SetAllPoints()
+    local check = CreateFrame("CheckButton", nil, alertCheck, "UICheckButtonTemplate")
     check:SetSize(24, 24)
     check:SetPoint("TOPRIGHT", -14, -110)
     check:SetChecked(CalvitosGuildDB.orderAlerts)
     check:SetScript("OnClick", function(self) CalvitosGuildDB.orderAlerts = self:GetChecked() and true or false end)
-    local checkLabel = UI.Font(f, nil, C.muted)
+    local checkLabel = UI.Font(alertCheck, nil, C.muted)
     checkLabel:SetPoint("RIGHT", check, "LEFT", -2, 0)
     checkLabel:SetText("Avisarme de encargos de mis profesiones")
 
-    UI.ColumnHeaders(f, -146, {
+    hdrOpen = CreateFrame("Frame", nil, f)
+    hdrOpen:SetAllPoints()
+    UI.ColumnHeaders(hdrOpen, -146, {
         { "ENCARGO", X.text }, { "LO PIDE", X.author }, { "PUEDEN HACERLO", X.offers },
+    })
+    hdrHist = CreateFrame("Frame", nil, f)
+    hdrHist:SetAllPoints()
+    UI.ColumnHeaders(hdrHist, -146, {
+        { "ENCARGO  ·  ABIERTO » CERRADO", X.text }, { "LO PIDIÓ", X.author }, { "LO HIZO", X.offers },
     })
     local _
     _, content = UI.Scroll(f, -166)
@@ -205,8 +307,55 @@ function page:Create(f)
     SelectProf(selectedProf)
 end
 
+local function RefreshHistory()
+    local me = ns.ShortName(UnitName("player"))
+    local roster = ns.RosterMap()
+    local list = ns.GetOrderHistory(histMine)
+    for i, h in ipairs(list) do
+        local r = GetHistRow(i)
+        r.data = h
+        UI.Stripe(r, i, h.author == me or tContains(h.resolvers, me))
+        r.icon:SetTexture(ns.ProfIcon(h.prof))
+        r.icon:SetDesaturated(h.status ~= "d")
+        r.text:SetText(h.text)
+        r.sub:SetText(("%s  ·  %s » %s"):format(ns.ProfName(h.prof), Date(h.id), Date(h.closed)))
+        local m = roster[h.author]
+        r.author:SetText(h.author)
+        r.author:SetTextColor(UI.ClassColor(m and m.class))
+        local st = STATUS[h.status] or STATUS.c
+        if h.status == "d" and #h.resolvers > 0 then
+            r.who:SetText(table.concat(h.resolvers, ", "))
+            local rm = roster[h.resolvers[1]]
+            r.who:SetTextColor(UI.ClassColor(rm and rm.class))
+            r.dur:SetText("tardó " .. Duration(h.closed - h.id))
+        else
+            r.who:SetText(st[1])
+            r.who:SetTextColor(st[2][1], st[2][2], st[2][3])
+            r.dur:SetText("abierto " .. Duration(h.closed - h.id))
+        end
+        r.button:SetText(h.author == me and "Volver a pedir" or "Pedir lo mismo")
+        r:Show()
+    end
+    for i = #list + 1, #hrows do hrows[i]:Hide() end
+    content:SetHeight(math.max(1, #list * ROW_H))
+    empty:SetShown(#list == 0)
+    empty:SetText(histMine and "No has pedido ni hecho encargos en los últimos 30 días"
+        or "No hay encargos cerrados en los últimos 30 días")
+end
+
 function page:Refresh()
     if not content then return end
+    local history = mode == HISTORY
+    hdrOpen:SetShown(not history)
+    hdrHist:SetShown(history)
+    alertCheck:SetShown(not history)
+    histToggle:SetShown(history)
+    if history then
+        for _, r in ipairs(rows) do r:Hide() end
+        return RefreshHistory()
+    end
+    for _, r in ipairs(hrows) do r:Hide() end
+
     local me = ns.ShortName(UnitName("player"))
     local roster = ns.RosterMap()
     local list = {}

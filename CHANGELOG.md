@@ -4,6 +4,9 @@
 - New **Suggestions** tab: guild members can post ideas to improve the addon and vote for the ones they like. Suggestions only travel through the guild channel, so only your guild sees them.
 - `/cg sugerencias` opens it, `/cg sugerencia <text>` posts one.
 - Orders: whoever offered to make an order can now close it with "Ya lo envié" once it's mailed. It disappears for everyone and the requester gets a notice to check their mail.
+- Orders: closing your own order asks who made it, with a guild dropdown (people who offered come first) that allows picking several. Picking nobody marks it as cancelled.
+- Orders: new **History** filter with the last 30 days: who asked, who made it, the text, opened and closed dates, and how long it took. Delivered, cancelled and expired orders are told apart. Filter by all or your own, and re-post any order with one click.
+- Rankings: new **Top crafters** card (orders delivered in the last 30 days). The rankings page now scrolls.
 
 ## 0.9.0
 - New casino roulette: 36 numbers in European wheel order, one color per group member, alternating around the wheel, with a legend of who owns each color.

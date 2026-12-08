@@ -18,6 +18,7 @@ Roulette.lua
 Orders.lua
 Suggestions.lua
 Window.lua
+OrderClose.lua
 Pages\Members.lua
 Pages\Professions.lua
 Pages\Orders.lua

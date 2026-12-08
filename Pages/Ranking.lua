@@ -14,6 +14,7 @@ local CATEGORIES = {
     { key = "quests", title = "Cumplidor",        metric = "Misiones completadas",    icon = "Interface\\Icons\\INV_Misc_Book_09" },
     { key = "deaths", title = "El más torpe",     metric = "Muertes por caída", icon = "Interface\\Icons\\Ability_Rogue_FeignDeath" },
     { key = "camp",   title = "El más scout",     metric = "Veces que has acampado",  icon = "Interface\\Icons\\Spell_Fire_Fire" },
+    { key = "crafts", title = "Top artesanos",    metric = "Encargos entregados (30 días)", icon = "Interface\\Icons\\INV_Hammer_20" },
 }
 local TOP = 5
 local MEDALS = {
@@ -31,8 +32,8 @@ local cards = {}
 local function CreateCard(parent, cat, col, row)
     local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     UI.Backdrop(card, C.card, C.line)
-    card:SetSize(183, 214)
-    card:SetPoint("TOPLEFT", 12 + col * 193, -12 - row * 224)
+    card:SetSize(180, 214)
+    card:SetPoint("TOPLEFT", 2 + col * 190, -8 - row * 224)
 
     local frame = UI.Solid(card, "BACKGROUND", { 0, 0, 0 })
     frame:SetSize(30, 30)
@@ -55,7 +56,7 @@ local function CreateCard(parent, cat, col, row)
     card.entries = {}
     for i = 1, TOP do
         local e = CreateFrame("Frame", nil, card)
-        e:SetSize(163, 20)
+        e:SetSize(160, 20)
         e:SetPoint("TOPLEFT", 10, -52 - (i - 1) * 24)
         e.medal = UI.Solid(e, "ARTWORK", MEDALS[i])
         e.medal:SetSize(17, 17)
@@ -95,7 +96,9 @@ local function Values(key)
         name = ns.ShortName(name)
         if v and v > 0 and (not best[name] or v > best[name]) then best[name] = v end
     end
-    if key == "prof" then
+    if key == "crafts" then
+        for name, n in pairs(ns.OrderCraftCounts()) do Add(name, n) end
+    elseif key == "prof" then
         for name, entry in pairs(CalvitosGuildDB.profs) do
             local sum = 0
             for _, p in ipairs(entry.list) do sum = sum + (p.rank or 0) end
@@ -113,9 +116,12 @@ local function Values(key)
 end
 
 function page:Create(f)
+    -- Con más de 8 tarjetas no caben: van dentro de una lista con scroll
+    local _, content = UI.Scroll(f, -4)
     for i, cat in ipairs(CATEGORIES) do
-        cards[i] = CreateCard(f, cat, (i - 1) % 4, math.floor((i - 1) / 4))
+        cards[i] = CreateCard(content, cat, (i - 1) % 4, math.floor((i - 1) / 4))
     end
+    content:SetHeight(8 + math.ceil(#CATEGORIES / 4) * 224)
 end
 
 function page:Refresh()
