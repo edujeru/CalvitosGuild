@@ -10,14 +10,16 @@ Type **/cg** to open the window, or click the minimap button. **/cg ayuda** list
 
 **Professions** – The whole guild's primary and secondary professions with their skill level, searchable by name or profession.
 
-**Orders board** – Request a craft from any profession. Members with that profession get an on-screen alert and can answer "I can make it" with one click.
+**Orders board** – Request a craft from any profession. Members with that profession get an on-screen alert and can answer "I can make it" with one click. When it is done, mark who made it; a 30-day history shows who asked, who crafted it and how long it took.
 
 **Dungeons** – Dungeons each member has completed and how many times, sortable.
 
-**Ranking** – Top 5 per category plus your own position: most world honorable kills, best item level, most fish caught, most dungeons, highest profession skill, most quests, most deaths from falling and most times camped.
+**Ranking** – Top 5 per category plus your own position: most world honorable kills, best item level, most fish caught, most dungeons, highest profession skill, most quests, most deaths from falling, most times camped and top crafters (orders delivered).
+
+**Suggestions** – A guild-only box to propose and vote on improvements for the addon.
 
 **Fun extras**
-- **Group roulette** (`/cg ruleta [reason]`): randomly picks someone in your group with a synced spinning animation.
+- **Casino roulette** (`/cg ruleta [question]`): a 36-number wheel with one colour per group member; everyone sees the same spin.
 - **Fall death alerts**: when a guildmate dies from falling, everyone sees a funny message.
 - **Personal login phrase** (`/cg entrada <phrase>`): shown to the guild when you log in.
 - **Level-up alerts** for guildmates, and a big welcome banner on login.
@@ -34,7 +36,8 @@ Escribe **/cg** o pulsa el botón del minimapa. **/cg ayuda** muestra todos los 
 
 - **Miembros:** conectados o todos, con nivel, clase, zona, rango y nota.
 - **Profesiones:** las de toda la hermandad con su nivel.
-- **Encargos:** pide algo a una profesión y a quien la tenga le llega un aviso.
+- **Encargos:** pide algo a una profesión y a quien la tenga le llega un aviso. Histórico de 30 días con quién lo hizo y cuánto tardó.
 - **Mazmorras:** cuáles ha hecho cada uno y cuántas veces.
-- **Ranking:** top 5 por categoría y tu posición.
-- **Ruleta del grupo**, **avisos de muertes por caída**, **frase de entrada personal**, **avisos de subida de nivel** y **bienvenida**.
+- **Ranking:** top 5 por categoría y tu posición, incluido el top de artesanos.
+- **Sugerencias:** buzón solo para la hermandad para proponer y votar mejoras.
+- **Ruleta de casino del grupo**, **avisos de muertes por caída**, **frase de entrada personal**, **avisos de subida de nivel** y **bienvenida**.

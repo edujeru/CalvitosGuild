@@ -11,7 +11,7 @@ local UI = {}
 ns.UI = UI
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local CIRCLE = "Interface\\AddOns\\CalvitosGuild\\Media\\circle"
 UI.WHITE = WHITE
 
 local C = {
@@ -43,8 +43,21 @@ function UI.Solid(parent, layer, color, alpha)
     return t
 end
 
-function UI.Circle(tex)
-    if tex.SetMask then tex:SetMask(CIRCLE_MASK) end
+-- Círculo de color (las máscaras no funcionan en este cliente: se usa una textura redonda)
+function UI.Disc(parent, layer, color, size, sublevel)
+    local t = parent:CreateTexture(nil, layer, nil, sublevel)
+    t:SetTexture(CIRCLE)
+    t:SetVertexColor(color[1], color[2], color[3])
+    t:SetSize(size, size)
+    return t
+end
+
+-- "hace 5 min", "hace 3 h", "hace 2 d"
+function UI.Ago(t)
+    local d = math.max(0, time() - t)
+    if d < 3600 then return ("hace %d min"):format(math.max(1, math.floor(d / 60))) end
+    if d < 86400 then return ("hace %d h"):format(math.floor(d / 3600)) end
+    return ("hace %d d"):format(math.floor(d / 86400))
 end
 
 function UI.Font(parent, template, color, size)
@@ -192,10 +205,8 @@ end
 
 -- Punto de color + nombre de clase
 function UI.NameCell(r, x, width)
-    r.dot = UI.Solid(r, "ARTWORK", { 1, 1, 1 })
-    r.dot:SetSize(9, 9)
+    r.dot = UI.Disc(r, "ARTWORK", { 1, 1, 1 }, 9)
     r.dot:SetPoint("LEFT", x, 0)
-    UI.Circle(r.dot)
     r.name = UI.Font(r, "GameFontHighlight", nil, 13)
     r.name:SetPoint("LEFT", x + 14, 0)
     r.name:SetWidth(width)
@@ -234,7 +245,7 @@ function UI.Bar(parent, width, height)
     return bar
 end
 
--- Lista lateral de miembros (Mazmorras, Legado)
+-- Lista lateral de miembros (Mazmorras)
 function UI.MemberList(parent, width, onSelect)
     local f = CreateFrame("Frame", nil, parent)
     f:SetPoint("TOPLEFT")
@@ -323,6 +334,13 @@ function ns.RosterMap()
     return map
 end
 
+-- Nombre con el color de su clase, para el chat y los avisos
+function ns.ColorName(name, roster)
+    local m = (roster or ns.RosterMap())[name]
+    local r, g, b = UI.ClassColor(m and m.class)
+    return ("|cff%02x%02x%02x%s|r"):format(math.floor(r * 255), math.floor(g * 255), math.floor(b * 255), name)
+end
+
 function ns.SortMembers(list)
     table.sort(list, function(a, b)
         if a.online ~= b.online then return a.online end
@@ -374,7 +392,6 @@ local function Refresh()
     if page and page.frame then page:Refresh() end
 end
 ns.RefreshWindow = Refresh
-ns.RefreshOnline = Refresh -- nombre antiguo, lo usan otros módulos
 
 local function ShowPage(index)
     current = index
@@ -446,15 +463,15 @@ local function CreateWindow()
     header:SetPoint("TOPRIGHT", -2, -2)
     header:SetHeight(94)
 
-    local ring = UI.Solid(f, "ARTWORK", C.gold)
-    ring:SetSize(46, 46)
+    -- Logo dentro de un aro dorado (el logo cabe entero dentro del círculo)
+    local ring = UI.Disc(f, "ARTWORK", C.gold, 46)
     ring:SetPoint("TOPLEFT", 12, -10)
-    UI.Circle(ring)
+    local inner = UI.Disc(f, "ARTWORK", C.bg, 42, 1)
+    inner:SetPoint("CENTER", ring)
     local logo = f:CreateTexture(nil, "ARTWORK", nil, 2)
-    logo:SetSize(42, 42)
+    logo:SetSize(29, 29)
     logo:SetPoint("CENTER", ring)
     logo:SetTexture(ns.LOGO)
-    UI.Circle(logo)
 
     local title = UI.Font(f, "GameFontNormalLarge", C.gold, 18)
     title:SetPoint("TOPLEFT", ring, "TOPRIGHT", 12, -6)

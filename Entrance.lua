@@ -11,15 +11,7 @@ local HOLD = 4
 local queue, showing = {}, false
 local banner
 
--- Quita códigos de color/enlaces y recorta sin romper tildes
-local function Clean(text)
-    text = (text or ""):gsub("|", ""):gsub("[\r\n]", " ")
-    text = strtrim(text)
-    if #text > MAX_LEN then
-        text = text:sub(1, MAX_LEN):gsub("[\192-\255][\128-\191]*$", "")
-    end
-    return text
-end
+local function Clean(text) return ns.CleanText(text, MAX_LEN) end
 
 local function CreateBanner()
     local f = CreateFrame("Frame", "CalvitosGuildEntrance", UIParent)
@@ -81,21 +73,16 @@ local function ShowNext()
         banner.anim:SetScript("OnFinished", ShowNext)
     end
 
-    local m = ns.RosterMap and ns.RosterMap()[item.name]
-    local r, g, b = 1, 1, 1
-    if m and m.class and RAID_CLASS_COLORS[m.class] then
-        local c = RAID_CLASS_COLORS[m.class]
-        r, g, b = c.r, c.g, c.b
-    end
+    local m = ns.RosterMap()[item.name]
     banner.name:SetText(item.name .. " se ha conectado")
-    banner.name:SetTextColor(r, g, b)
+    banner.name:SetTextColor(ns.UI.ClassColor(m and m.class))
     banner.text:SetText("«" .. item.text .. "»")
     banner:SetAlpha(1)
     banner:Show()
     banner.anim:Stop()
     banner.anim:Play()
     PlaySound(8959)
-    ns.Print(("|cff%02x%02x%02x%s|r: «%s»"):format(math.floor(r * 255), math.floor(g * 255), math.floor(b * 255), item.name, item.text))
+    ns.Print(("%s: «%s»"):format(ns.ColorName(item.name), item.text))
 end
 
 function ns.ShowEntrance(name, text)

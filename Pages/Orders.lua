@@ -1,4 +1,4 @@
--- Pestaña: Tablón de encargos
+-- Pestaña 3: Tablón de encargos (abiertos e histórico)
 local _, ns = ...
 local UI = ns.UI
 local C = UI.C
@@ -7,7 +7,7 @@ local X = { text = 42, author = 400, offers = 512 }
 local ROW_H = 40
 
 local page = {
-    order = 2.5,
+    order = 3,
     name = "Encargos",
     footer = "Los encargos caducan a los 14 días  ·  Máximo 5 abiertos por persona",
 }
@@ -16,12 +16,7 @@ local selectedProf, mode, histMine = "Any", 1, false
 local content, empty, edit, profLabel, toggle, histToggle, alertCheck, hdrOpen, hdrHist
 local profButtons, rows, hrows = {}, {}, {}
 
-local function Ago(t)
-    local d = math.max(0, time() - t)
-    if d < 3600 then return ("hace %d min"):format(math.max(1, math.floor(d / 60))) end
-    if d < 86400 then return ("hace %d h"):format(math.floor(d / 3600)) end
-    return ("hace %d d"):format(math.floor(d / 86400))
-end
+local Ago = UI.Ago
 
 -- Diferencia entre la apertura y el cierre: "45 min", "5 h 20 min", "3 d 2 h"
 local function Duration(secs)

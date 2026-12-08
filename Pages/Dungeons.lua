@@ -1,4 +1,4 @@
--- Pestaña 3: Mazmorras (de Personaje > Estadísticas)
+-- Pestaña 4: Mazmorras (de Personaje > Estadísticas)
 local _, ns = ...
 local UI = ns.UI
 local C = UI.C
@@ -8,7 +8,7 @@ local ROW_H = 26
 local COL_NAME, COL_COUNT = 6, 350
 
 local page = {
-    order = 3,
+    order = 4,
     name = "Mazmorras",
     footer = "Clic en el título de una columna para ordenar  ·  Datos de Personaje › Estadísticas",
 }
@@ -180,7 +180,7 @@ function page:Refresh()
     if #list == 0 then
         right:Hide()
         empty:Show()
-        empty:SetText("Todavía no hay datos de mazmorras.\n\nSi tú tampoco apareces, escribe |cffffd100/cg stats|r y mándame lo que salga: así veré cómo se llaman las estadísticas en este servidor.")
+        empty:SetText("Todavía no hay datos de mazmorras.\n\nSi tú tampoco apareces, escribe |cffffd100/cg stats|r y pásale lo que salga al creador del addon.")
         for _, r in ipairs(rows) do r:Hide() end
         return
     end

@@ -4,9 +4,6 @@
 -- Los datos se guardan, así que se ven aunque esa persona no esté conectada.
 local _, ns = ...
 
-local COMM_PREFIX = "CalvitosGuild"
-C_ChatInfo.RegisterAddonMessagePrefix(COMM_PREFIX)
-
 -- Nombre (en minúsculas) -> { tipo, abreviatura }. "p" = principal, "s" = secundaria
 local KNOWN = {
     ["alquimia"] = { "p", "Alq" },          ["alchemy"] = { "p", "Alq" },
@@ -153,13 +150,7 @@ end
 local function Store(player, list)
     if not (CalvitosGuildDB and CalvitosGuildDB.profs) then return end
     CalvitosGuildDB.profs[player] = { list = list, time = time() }
-    if ns.RefreshOnline then ns.RefreshOnline() end
-end
-
-local function Send(msg)
-    if IsInGuild() then
-        C_ChatInfo.SendAddonMessage(COMM_PREFIX, msg, "GUILD")
-    end
+    if ns.RefreshWindow then ns.RefreshWindow() end
 end
 
 local lastSent, pendingSend = 0, false
@@ -172,21 +163,8 @@ local function BroadcastMine()
     C_Timer.After(wait, function()
         pendingSend = false
         lastSent = GetTime()
-        Send("P|" .. Encode((ReadMine())))
+        ns.Send("P|" .. Encode((ReadMine())))
     end)
-end
-
--- /cg sync: envía todo lo tuyo y pide a los demás que envíen lo suyo
-function ns.SyncAll()
-    if not IsInGuild() then
-        ns.Print("no estás en una hermandad.")
-        return
-    end
-    lastSent = 0
-    BroadcastMine()
-    if ns.BroadcastStats then ns.BroadcastStats(true) end
-    Send("Q")
-    ns.Print("sincronizando: tus datos enviados y pedidos los de los demás.")
 end
 
 -- /cg prof: muestra lo que el addon lee de tus profesiones
@@ -199,30 +177,22 @@ function ns.DebugProfs()
     BroadcastMine()
 end
 
+ns.msgHandlers.P = function(sender, data) Store(sender, Decode(data)) end
+ns.OnSync(BroadcastMine)
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:RegisterEvent("SKILL_LINES_CHANGED")
 ev:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
-ev:RegisterEvent("CHAT_MSG_ADDON")
-ev:SetScript("OnEvent", function(self, event, prefix, msg, channel, sender)
+ev:SetScript("OnEvent", function(self, event)
     if event == "PLAYER_ENTERING_WORLD" then
         self:UnregisterEvent("PLAYER_ENTERING_WORLD")
         C_Timer.After(5, function()
             BroadcastMine()
-            Send("Q") -- pide a los demás que envíen las suyas
+            ns.Send("Q") -- pide a los demás que envíen lo suyo
         end)
-    elseif event == "SKILL_LINES_CHANGED" or event == "TRADE_SKILL_LIST_UPDATE" then
+    else
         BroadcastMine()
-    elseif event == "CHAT_MSG_ADDON" and prefix == COMM_PREFIX and channel == "GUILD" then
-        sender = ns.ShortName(sender)
-        if sender == UnitName("player") then return end
-        local kind, data = msg:match("^(%a)|?(.*)$")
-        if kind == "P" then
-            Store(sender, Decode(data or ""))
-        elseif kind == "Q" then
-            BroadcastMine()
-            if ns.BroadcastStats then ns.BroadcastStats(true) end
-        end
     end
 end)
 
@@ -266,7 +236,7 @@ function ns.ProfTooltip(tooltip, player)
             local maxed = p.max > 0 and p.rank >= p.max
             local icon = ("|T%s:14:14:0:0|t "):format(tostring(p.icon))
             tooltip:AddDoubleLine(icon .. p.name, p.rank .. " / " .. p.max,
-                1, 1, 1, maxed and 1 or 1, maxed and 0.82 or 1, maxed and 0 or 1)
+                1, 1, 1, 1, maxed and 0.82 or 1, maxed and 0 or 1)
         end
     end
     Section("Principales", prims)

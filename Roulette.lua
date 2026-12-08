@@ -6,7 +6,6 @@
 -- resultado se anuncia en el chat del grupo para los que no lo tienen.
 local _, ns = ...
 
-local PREFIX = "CalvitosGuild"
 local MEDIA = "Interface\\AddOns\\CalvitosGuild\\Media\\"
 local WEDGE, CIRCLE = MEDIA .. "wedge", MEDIA .. "circle"
 local TITLE_FONT = "Fonts\\MORPHEUS.TTF"
@@ -67,8 +66,9 @@ local function GroupMembers()
         end
     end
     table.sort(list, function(a, b) return a.name < b.name end)
+    local total = #list
     while #list > #PALETTE do table.remove(list) end -- como mucho 10 colores
-    return list
+    return list, total
 end
 
 -- Reparte las 36 casillas: owner[k] = número de jugador, o nil si "se repite".
@@ -411,7 +411,7 @@ local function Launch(list, reason, launcher, channel)
     local rolls = Roll(owner)
     local winner = list[owner[rolls[#rolls]]].name
     if channel then
-        C_ChatInfo.SendAddonMessage(PREFIX, ("U|%s|%s|%s"):format(table.concat(rolls, ","), winner, reason), channel)
+        C_ChatInfo.SendAddonMessage(ns.PREFIX, ("U|%s|%s|%s"):format(table.concat(rolls, ","), winner, reason), channel)
     end
     Spin(list, rolls, winner, reason, launcher, channel and function()
         local text = reason ~= "" and ("[Ruleta] %s → ¡%s!"):format(reason, winner)
@@ -441,25 +441,24 @@ function ns.Roulette(reason)
         ns.Print("tienes que estar en un grupo para usar la ruleta.")
         return
     end
-    local list = GroupMembers()
+    local list, total = GroupMembers()
     if #list < 2 then
         ns.Print("hacen falta al menos 2 personas en el grupo.")
         return
+    end
+    if total > #list then
+        ns.Print(("la ruleta admite %d personas: entran las %d primeras por orden alfabético."):format(#list, #list))
     end
     if GetTime() - lastLaunch < 3 then return end
     lastLaunch = GetTime()
     Launch(list, ns.CleanText(reason, 80), ns.ShortName(UnitName("player")), channel)
 end
 
-local ev = CreateFrame("Frame")
-ev:RegisterEvent("CHAT_MSG_ADDON")
-ev:SetScript("OnEvent", function(_, _, prefix, msg, channel, sender)
-    if prefix ~= PREFIX then return end
+-- Otro del grupo ha lanzado la ruleta: se ven las mismas tiradas
+ns.msgHandlers.U = function(sender, data, channel)
     if channel ~= "PARTY" and channel ~= "RAID" and channel ~= "INSTANCE_CHAT" then return end
-    local rollText, winner, reason = msg:match("^U|([%d,]+)|([^|]+)|(.*)$")
-    if not rollText then return end
-    sender = ns.ShortName(sender)
-    if sender == ns.ShortName(UnitName("player")) or spinning then return end
+    local rollText, winner, reason = data:match("^([%d,]+)|([^|]+)|(.*)$")
+    if not rollText or spinning then return end
     local rolls = {}
     for v in rollText:gmatch("%d+") do
         local k = tonumber(v)
@@ -467,4 +466,4 @@ ev:SetScript("OnEvent", function(_, _, prefix, msg, channel, sender)
     end
     if #rolls == 0 then return end
     Spin(GroupMembers(), rolls, winner, reason or "", sender)
-end)
+end

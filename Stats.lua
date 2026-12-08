@@ -212,6 +212,8 @@ function ns.BroadcastStats(force)
     ns.SendData("D", d)
 end
 
+ns.OnSync(function() ns.BroadcastStats(true) end)
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:SetScript("OnEvent", function(self)

@@ -2,7 +2,6 @@
 -- todos los que tienen el addon lo ven en pantalla.
 local _, ns = ...
 
-local PREFIX = "CalvitosGuild"
 local ICON = "Interface\\Icons\\Ability_Rogue_FeignDeath"
 local RED = { 1, 0.35, 0.25 }
 
@@ -19,32 +18,23 @@ local PHRASES = {
     "%s: aterrizaje de emergencia fallido",
 }
 
-local function ColoredName(name)
-    local m = ns.RosterMap and ns.RosterMap()[name]
-    local c = m and m.class and RAID_CLASS_COLORS[m.class]
-    if c then return ("|cff%02x%02x%02x%s|r"):format(math.floor(c.r * 255), math.floor(c.g * 255), math.floor(c.b * 255), name) end
-    return name
-end
-
 local function ShowFall(name, meters)
     if not CalvitosGuildDB.fallAlerts then return end
-    local phrase = PHRASES[math.random(#PHRASES)]:format(ColoredName(name))
+    local phrase = PHRASES[math.random(#PHRASES)]:format(ns.ColorName(name))
     local sub = "Muerte por caída"
     if meters and meters > 0 and meters < 2000 then sub = sub .. (" · unos %d metros"):format(meters) end
     ns.Banner({ title = phrase, text = sub, icon = ICON, color = RED, sound = 847 })
     ns.Print(phrase .. " |cff888888(" .. sub .. ")|r")
 end
-ns.ShowFall = ShowFall
-
 local lastSent = 0
 local function OnMyFall(meters)
     if GetTime() - lastSent < 5 then return end
     lastSent = GetTime()
     ShowFall(UnitName("player"), meters)
-    if IsInGuild() then
-        C_ChatInfo.SendAddonMessage(PREFIX, "F|" .. (meters or 0), "GUILD")
-    end
+    ns.Send("F|" .. (meters or 0))
 end
+
+ns.msgHandlers.F = function(sender, meters) ShowFall(sender, tonumber(meters)) end
 
 -- El registro de combate está prohibido para los addons en este cliente, así
 -- que se detecta así: si mueres justo al aterrizar de una caída larga (más
@@ -78,19 +68,10 @@ end)
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_DEAD")
-ev:RegisterEvent("CHAT_MSG_ADDON")
-ev:SetScript("OnEvent", function(_, event, prefix, msg, channel, sender)
-    if event == "PLAYER_DEAD" then
-        local now = GetTime()
-        local airTime = fallStart and (now - fallStart) or lastFall
-        local landed = fallStart or (now - lastLand <= LAND_WINDOW)
-        if landed and airTime >= MIN_FALL then OnMyFall(FallMeters(airTime)) end
-        fallStart, lastFall = nil, 0
-    elseif prefix == PREFIX and channel == "GUILD" then
-        local meters = msg:match("^F|(%d*)$")
-        if not meters then return end
-        sender = ns.ShortName(sender)
-        if sender == UnitName("player") then return end
-        ShowFall(sender, tonumber(meters))
-    end
+ev:SetScript("OnEvent", function()
+    local now = GetTime()
+    local airTime = fallStart and (now - fallStart) or lastFall
+    local landed = fallStart or (now - lastLand <= LAND_WINDOW)
+    if landed and airTime >= MIN_FALL then OnMyFall(FallMeters(airTime)) end
+    fallStart, lastFall = nil, 0
 end)

@@ -1,4 +1,4 @@
--- Pestaña 5: Ranking de la hermandad
+-- Pestaña 5: Ranking de la hermandad (estadísticas y encargos entregados)
 local _, ns = ...
 local UI = ns.UI
 local C = UI.C
@@ -58,10 +58,8 @@ local function CreateCard(parent, cat, col, row)
         local e = CreateFrame("Frame", nil, card)
         e:SetSize(160, 20)
         e:SetPoint("TOPLEFT", 10, -52 - (i - 1) * 24)
-        e.medal = UI.Solid(e, "ARTWORK", MEDALS[i])
-        e.medal:SetSize(17, 17)
+        e.medal = UI.Disc(e, "ARTWORK", MEDALS[i], 17)
         e.medal:SetPoint("LEFT")
-        UI.Circle(e.medal)
         e.pos = UI.Font(e, "GameFontNormalSmall", i <= 3 and { 0.08, 0.07, 0.055 } or C.text, 10)
         e.pos:SetPoint("CENTER", e.medal)
         e.pos:SetText(i)

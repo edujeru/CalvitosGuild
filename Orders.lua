@@ -10,7 +10,6 @@
 -- conectarse, para que les llegue también a los que estaban desconectados.
 local _, ns = ...
 
-local PREFIX = "CalvitosGuild"
 local MAX_TEXT = 100
 local MAX_OPEN = 5
 local EXPIRE = 14 * 24 * 3600
@@ -345,14 +344,11 @@ ns.dataHandlers.H = function(sender, data)
     Changed()
 end
 
+ns.OnSync(BroadcastMine)
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
-ev:RegisterEvent("CHAT_MSG_ADDON")
-ev:SetScript("OnEvent", function(self, event, prefix, msg, channel, sender)
-    if event == "PLAYER_ENTERING_WORLD" then
-        self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-        C_Timer.After(10, BroadcastMine)
-    elseif prefix == PREFIX and channel == "GUILD" and msg == "Q" then
-        if ns.ShortName(sender) ~= Me() then BroadcastMine() end
-    end
+ev:SetScript("OnEvent", function(self)
+    self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+    C_Timer.After(10, BroadcastMine)
 end)

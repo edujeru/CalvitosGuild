@@ -7,7 +7,6 @@
 -- borra). Los votos los envía cada uno y los reenvía si el autor no los tiene.
 local _, ns = ...
 
-local PREFIX = "CalvitosGuild"
 local MAX_TEXT = 180
 local MAX_OPEN = 10
 
@@ -18,7 +17,6 @@ local function Key(author, id) return author .. "#" .. id end
 local function DB()
     local guild = IsInGuild() and GetGuildInfo("player")
     if not guild then return nil end
-    CalvitosGuildDB.suggestions = CalvitosGuildDB.suggestions or {}
     CalvitosGuildDB.suggestions[guild] = CalvitosGuildDB.suggestions[guild] or {}
     return CalvitosGuildDB.suggestions[guild]
 end
@@ -158,14 +156,11 @@ ns.dataHandlers.L = function(sender, data)
     Changed()
 end
 
+ns.OnSync(BroadcastMine)
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
-ev:RegisterEvent("CHAT_MSG_ADDON")
-ev:SetScript("OnEvent", function(self, event, prefix, msg, channel, sender)
-    if event == "PLAYER_ENTERING_WORLD" then
-        self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-        C_Timer.After(14, BroadcastMine)
-    elseif prefix == PREFIX and channel == "GUILD" and msg == "Q" then
-        if ns.ShortName(sender) ~= Me() then BroadcastMine() end
-    end
+ev:SetScript("OnEvent", function(self)
+    self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+    C_Timer.After(14, BroadcastMine)
 end)

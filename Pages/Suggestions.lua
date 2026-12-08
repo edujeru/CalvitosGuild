@@ -1,4 +1,4 @@
--- Pestaña: Sugerencias para mejorar el addon (solo las ve tu hermandad)
+-- Pestaña 6: Sugerencias para mejorar el addon (solo las ve tu hermandad)
 local _, ns = ...
 local UI = ns.UI
 local C = UI.C
@@ -15,12 +15,7 @@ local order = "top"
 local content, empty, edit
 local rows = {}
 
-local function Ago(t)
-    local d = math.max(0, time() - t)
-    if d < 3600 then return ("hace %d min"):format(math.max(1, math.floor(d / 60))) end
-    if d < 86400 then return ("hace %d h"):format(math.floor(d / 3600)) end
-    return ("hace %d d"):format(math.floor(d / 86400))
-end
+local Ago = UI.Ago
 
 local function Submit()
     if ns.AddSuggestion(edit:GetText()) then
@@ -144,6 +139,7 @@ end
 function page:Refresh()
     if not content then return end
     local me = ns.ShortName(UnitName("player"))
+    local roster = ns.RosterMap()
     local list = ns.GetSuggestions(order)
     for i, s in ipairs(list) do
         local r = GetRow(i)
@@ -151,9 +147,7 @@ function page:Refresh()
         local mine = s.author == me
         UI.Stripe(r, i, mine)
         r.text:SetText(s.text)
-        local m = ns.RosterMap()[s.author]
-        local cr, cg, cb = UI.ClassColor(m and m.class)
-        r.sub:SetText(("|cff%02x%02x%02x%s|r  ·  %s"):format(math.floor(cr * 255), math.floor(cg * 255), math.floor(cb * 255), s.author, Ago(s.id)))
+        r.sub:SetText(("%s  ·  %s"):format(ns.ColorName(s.author, roster), Ago(s.id)))
         r.vote.count:SetText(s.count)
         local voted = s.votes[me]
         local border = voted and C.gold or C.line

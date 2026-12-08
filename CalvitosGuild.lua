@@ -1,10 +1,7 @@
 local ADDON_NAME, ns = ...
 
 local PREFIX = "|cff33ff99CalvitosGuild|r"
--- Icono del botón. Para usar un logo propio, pon un logo.tga (64x64, 32 bits)
--- en la carpeta Media y cambia esta línea por:
---   local ICON = "Interface\\AddOns\\CalvitosGuild\\Media\\logo"
-local ICON = "Interface\\AddOns\\CalvitosGuild\\Media\\logo"
+local ICON = "Interface\\AddOns\\CalvitosGuild\\Media\\logo" -- logo de la hermandad (minimapa y ventana)
 ns.LOGO = ICON
 
 function ns.Print(msg)
@@ -80,15 +77,15 @@ local HELP = {
     "/cg sugerencia <texto> - enviar una sugerencia a la hermandad",
     "/cg ruleta [pregunta] - ruleta entre los del grupo (/cg ruleta prueba: demostración)",
     "/cg caidas - activar/desactivar avisos de muertes por caída",
-    "/cg quien -ver quién tiene el addon y su versión",
+    "/cg quien - ver quién tiene el addon y su versión",
     "/cg sync - enviar tus datos y pedir los de los demás",
     "/cg debug - ver los mensajes del addon que llegan",
-    "/cg stats [texto] -ver/buscar estadísticas del personaje",
+    "/cg stats [texto] - ver/buscar estadísticas del personaje",
     "/cg asignar <clave> <id> - usar una estadística concreta para el ranking",
     "/cg felicitar - felicitar al último que subió de nivel",
     "/cg bienvenida - ver el mensaje de bienvenida",
-    "/cg prof -ver qué profesiones tuyas detecta el addon",
-    "/cg avisos -activar/desactivar avisos de nivel de otros",
+    "/cg prof - ver qué profesiones tuyas detecta el addon",
+    "/cg avisos - activar/desactivar avisos de nivel de otros",
     "/cg anunciar - activar/desactivar anunciar tus subidas",
     "/cg minimap - mostrar/ocultar el botón del minimapa",
 }
@@ -172,10 +169,10 @@ frame:SetScript("OnEvent", function(self, event, name)
         end
         CalvitosGuildDB.profs = Dedupe(CalvitosGuildDB.profs)
         CalvitosGuildDB.stats = Dedupe(CalvitosGuildDB.stats)
-        CalvitosGuildDB.myPlayed = nil
-        -- 0.7.0: "más letal" pasa a muertes con honor en el mundo y "más torpe"
-        -- a muertes por caída. Se borran los valores viejos para no mezclarlos.
+        -- Datos de versiones antiguas (anteriores a la 0.8)
         if (CalvitosGuildDB.dataRev or 0) < 1 then
+            CalvitosGuildDB.myPlayed = nil
+            -- "Más letal" y "El más torpe" cambiaron de estadística: se borran los valores viejos
             CalvitosGuildDB.statIds.hk, CalvitosGuildDB.statIds.deaths = nil, nil
             for _, s in pairs(CalvitosGuildDB.stats) do
                 if s.metrics then s.metrics.hk, s.metrics.deaths = nil, nil end
