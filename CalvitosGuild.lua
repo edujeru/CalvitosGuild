@@ -44,6 +44,7 @@ local DEFAULTS = {
     fallAlerts = true,   -- avisos de muertes por caída
     orders = {},         -- tablón de encargos: "autor#id" -> encargo
     orderAlerts = true,  -- avisar de encargos para mis profesiones
+    ordersDone = {},     -- encargos ya entregados: "autor#id" -> cuándo (para no resucitarlos)
     suggestions = {},    -- buzón de sugerencias: hermandad -> "autor#id" -> sugerencia
 }
 

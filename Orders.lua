@@ -32,6 +32,13 @@ local function SendOffer(o)
     ns.SendData("X", o.author .. "~" .. o.id)
 end
 
+-- Quien se hizo cargo avisa de que ya lo ha enviado (cierra el encargo)
+local function SendDone(author, id)
+    ns.SendData("Z", author .. "~" .. id)
+end
+
+local function Done() return CalvitosGuildDB.ordersDone end
+
 local function Changed()
     if ns.RefreshWindow then ns.RefreshWindow() end
 end
@@ -39,7 +46,10 @@ end
 local function Purge()
     local now = time()
     for key, o in pairs(DB()) do
-        if not o.open or now - o.id > EXPIRE then DB()[key] = nil end
+        if not o.open or now - o.id > EXPIRE or Done()[key] then DB()[key] = nil end
+    end
+    for key, t in pairs(Done()) do
+        if now - t > EXPIRE then Done()[key] = nil end
     end
 end
 
@@ -85,10 +95,20 @@ function ns.CreateOrder(prof, text)
 end
 
 function ns.CloseOrder(o)
-    if o.author ~= Me() then return end
-    o.open = false
-    Publish(o)
-    DB()[Key(o.author, o.id)] = nil
+    local me = Me()
+    local key = Key(o.author, o.id)
+    if o.author == me then
+        o.open = false
+        Publish(o)
+    elseif o.offers[me] then
+        -- Me hice cargo y ya lo he enviado por correo: lo cierro para todos
+        Done()[key] = time()
+        SendDone(o.author, o.id)
+        ns.Print(("encargo de %s marcado como enviado."):format(o.author))
+    else
+        return
+    end
+    DB()[key] = nil
     Changed()
 end
 
@@ -142,6 +162,11 @@ ns.dataHandlers.O = function(sender, data)
         return
     end
     if time() - id > EXPIRE then return end
+    -- Ya lo entregaron: si el autor lo vuelve a publicar es que no se enteró
+    if Done()[key] then
+        SendDone(sender, id)
+        return
+    end
     local o = DB()[key]
     local isNew = not o
     if isNew then
@@ -176,6 +201,33 @@ ns.dataHandlers.X = function(sender, data)
         })
         ns.Print(("%s puede hacerte el encargo «%s». Susúrrale para quedar."):format(sender, o.text))
         Publish(o) -- para que todos vean la oferta
+    end
+    Changed()
+end
+
+-- Quien se hizo cargo lo ha enviado: el encargo se cierra para todos
+ns.dataHandlers.Z = function(sender, data)
+    local author, id = data:match("^([^~]+)~(%d+)$")
+    if not author then return end
+    id = tonumber(id)
+    if time() - id > EXPIRE then return end
+    local key = Key(author, id)
+    local o = DB()[key]
+    -- Solo vale si quien lo dice se había ofrecido (o no conozco el encargo)
+    if o and sender ~= author and not o.offers[sender] then return end
+    local already = Done()[key]
+    Done()[key] = time()
+    DB()[key] = nil
+    if author == Me() and not already then
+        if o then
+            ns.Banner({
+                title = ("%s ya te ha enviado el encargo"):format(sender),
+                text = ("%s: %s  ·  Mira tu correo"):format(ns.ProfName(o.prof), o.text),
+                icon = ICON_OFFER, color = GREEN, sound = 888,
+            })
+        end
+        ns.Print(("%s ha marcado tu encargo como enviado. Mira tu correo."):format(sender))
+        Publish({ id = id, prof = o and o.prof or "Any", open = false, text = "", offers = {} })
     end
     Changed()
 end

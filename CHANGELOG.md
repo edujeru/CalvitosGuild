@@ -3,6 +3,7 @@
 ## 0.10.0
 - New **Suggestions** tab: guild members can post ideas to improve the addon and vote for the ones they like. Suggestions only travel through the guild channel, so only your guild sees them.
 - `/cg sugerencias` opens it, `/cg sugerencia <text>` posts one.
+- Orders: whoever offered to make an order can now close it with "Ya lo envié" once it's mailed. It disappears for everyone and the requester gets a notice to check their mail.
 
 ## 0.9.0
 - New casino roulette: 36 numbers in European wheel order, one color per group member, alternating around the wheel, with a legend of who owns each color.

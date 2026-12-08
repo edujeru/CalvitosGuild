@@ -29,6 +29,16 @@ local function OfferNames(o)
     return names
 end
 
+StaticPopupDialogs["CALVITOS_ORDER_SENT"] = {
+    text = "¿Ya le has enviado el encargo a %s?\n\nSe cerrará y desaparecerá del tablón de todos.",
+    button1 = "Sí, cerrar",
+    button2 = "Cancelar",
+    OnAccept = function(_, o) if o then ns.CloseOrder(o) end end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+}
+
 local function SelectProf(abbr)
     selectedProf = abbr
     for _, b in ipairs(profButtons) do b.ring:SetShown(b.abbr == abbr) end
@@ -70,8 +80,24 @@ local function GetRow(i)
     r.button:SetScript("OnClick", function(self)
         local o = self:GetParent().data
         if not o then return end
-        if o.author == ns.ShortName(UnitName("player")) then ns.CloseOrder(o) else ns.OfferOrder(o) end
+        local me = ns.ShortName(UnitName("player"))
+        if o.author == me then
+            ns.CloseOrder(o)
+        elseif o.offers[me] then
+            StaticPopup_Show("CALVITOS_ORDER_SENT", o.author, nil, o)
+        else
+            ns.OfferOrder(o)
+        end
     end)
+    r.button:SetScript("OnEnter", function(self)
+        local o = self:GetParent().data
+        if not o or o.author == ns.ShortName(UnitName("player")) or not o.offers[ns.ShortName(UnitName("player"))] then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("¿Ya se lo has enviado por correo?")
+        GameTooltip:AddLine("Ciérralo para que desaparezca del tablón de todos.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    r.button:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     r:SetScript("OnEnter", function(self)
         local o = self.data
@@ -208,8 +234,8 @@ function page:Refresh()
             r.button:SetText("Cerrar")
             r.button:Enable()
         elseif o.offers[me] then
-            r.button:SetText("Ofrecido")
-            r.button:Disable()
+            r.button:SetText("Ya lo envié")
+            r.button:Enable()
         else
             r.button:SetText("Yo te lo hago")
             r.button:Enable()
