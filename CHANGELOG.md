@@ -1,5 +1,9 @@
 # CalvitosGuild
 
+## 0.8.1
+- Fixed the "action blocked" warning on login: fall deaths are now detected without the combat log, and the alert shows the approximate fall height.
+- If the game ever blocks an action, the addon now prints which one in chat.
+
 ## 0.8.0
 - New **Orders** tab: request crafts from any profession; crafters get notified and can answer "I can make it".
 - Group **roulette** (`/cg ruleta [reason]`): picks a random group member with a synced spinning animation.
