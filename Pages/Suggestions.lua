@@ -17,6 +17,18 @@ local rows = {}
 
 local Ago = UI.Ago
 
+StaticPopupDialogs["CALVITOS_SUGGESTION_DELETE"] = {
+    text = "¿Borrar la sugerencia de %s?
+
+Se borrará para toda la hermandad.",
+    button1 = "Borrar",
+    button2 = "Cancelar",
+    OnAccept = function(_, s) if s then ns.DeleteSuggestion(s) end end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+}
+
 local function Submit()
     if ns.AddSuggestion(edit:GetText()) then
         edit:SetText("")
@@ -57,7 +69,7 @@ local function GetRow(i)
         table.sort(names)
         if #names > 0 then
             GameTooltip:AddLine(" ")
-            GameTooltip:AddLine("Votos: " .. table.concat(names, ", "), 1, 1, 1, true)
+            GameTooltip:AddLine("Votos: " .. ns.FullNames(names), 1, 1, 1, true)
         end
         GameTooltip:Show()
     end)
@@ -79,7 +91,7 @@ local function GetRow(i)
     r.delete:SetText("Borrar")
     r.delete:SetScript("OnClick", function(self)
         local s = self:GetParent().data
-        if s then ns.DeleteSuggestion(s) end
+        if s then StaticPopup_Show("CALVITOS_SUGGESTION_DELETE", ns.FullName(s.author), nil, s) end
     end)
 
     r:SetScript("OnEnter", function(self)
@@ -87,7 +99,7 @@ local function GetRow(i)
         if not s then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(s.text, 1, 1, 1, true)
-        GameTooltip:AddLine(("%s, %s"):format(s.author, Ago(s.id)), 0.7, 0.7, 0.7)
+        GameTooltip:AddLine(("%s, %s"):format(ns.FullName(s.author), Ago(s.id)), 0.7, 0.7, 0.7)
         GameTooltip:Show()
     end)
     r:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -154,7 +166,6 @@ function page:Refresh()
         r.vote:SetBackdropBorderColor(border[1], border[2], border[3], 1)
         r.vote.arrow:SetVertexColor(voted and 1 or 0.6, voted and 0.82 or 0.6, voted and 0.2 or 0.6)
         r.vote:SetAlpha(mine and 0.6 or 1)
-        r.delete:SetShown(mine)
         r:Show()
     end
     for i = #list + 1, #rows do rows[i]:Hide() end

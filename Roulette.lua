@@ -56,12 +56,13 @@ local function GroupMembers()
     end
     local list, seen = {}, {}
     for _, unit in ipairs(units) do
-        local name = UnitName(unit)
+        local name, surname = UnitName(unit)
         if name and name ~= "" and name ~= UNKNOWNOBJECT then
             name = ns.ShortName(name)
             if not seen[name] then
                 seen[name] = true
-                list[#list + 1] = { name = name, class = select(2, UnitClass(unit)) }
+                local full = (surname and surname ~= "") and (name .. " " .. surname) or ns.FullName(name)
+                list[#list + 1] = { name = name, full = full, class = select(2, UnitClass(unit)) }
             end
         end
     end
@@ -215,7 +216,9 @@ local function ShowResult(color, number, text)
     box.chip:SetVertexColor(color[1], color[2], color[3])
     box.num:SetText(number)
     box.num:SetTextColor(color.dark and 0.08 or 1, color.dark and 0.06 or 1, color.dark and 0.05 or 1)
+    box.text:SetFont(TITLE_FONT, 19, "OUTLINE")
     box.text:SetText(text)
+    if box.text:GetStringWidth() > 314 then box.text:SetFont(TITLE_FONT, 15, "OUTLINE") end
     box:SetWidth(math.min(380, box.text:GetStringWidth() + 66))
     frame.status:SetText("")
     box:Show()
@@ -232,7 +235,7 @@ local function LegendRow(i)
     row.dot:SetTexture(CIRCLE)
     row.dot:SetSize(14, 14)
     row.dot:SetPoint("LEFT", 5, 0)
-    row.name = Font(row, 12)
+    row.name = Font(row, 11)
     row.name:SetPoint("LEFT", row.dot, "RIGHT", 7, 0)
     row.name:SetWidth(100)
     row.name:SetJustifyH("LEFT")
@@ -256,7 +259,7 @@ local function Setup(list)
     end
 
     local entries = {}
-    for i, m in ipairs(list) do entries[#entries + 1] = { name = m.name, color = PALETTE[i], count = per } end
+    for i, m in ipairs(list) do entries[#entries + 1] = { name = m.full or ns.FullName(m.name), color = PALETTE[i], count = per } end
     if extra > 0 then entries[#entries + 1] = { name = "Se repite", color = REPEAT, count = extra } end
     for i, e in ipairs(entries) do
         local row = LegendRow(i)
@@ -341,7 +344,7 @@ local function Spin(list, rolls, winnerName, reason, launcher, onDone)
                 end
             end
         end
-        ShowResult(PALETTE[p] or REPEAT, ORDER[k + 1], "¡Le ha tocado a " .. (entries[p] and entries[p].name or winnerName) .. "!")
+        ShowResult(PALETTE[p] or REPEAT, ORDER[k + 1], "¡Le ha tocado a " .. (entries[p] and entries[p].name or ns.FullName(winnerName)) .. "!")
         PlaySound(888)
         if onDone then onDone() end
         C_Timer.After(HOLD, function()
@@ -409,13 +412,14 @@ end
 local function Launch(list, reason, launcher, channel)
     local owner = Assign(#list)
     local rolls = Roll(owner)
-    local winner = list[owner[rolls[#rolls]]].name
+    local won = list[owner[rolls[#rolls]]]
+    local winner, shown = won.name, won.full or ns.FullName(won.name)
     if channel then
         C_ChatInfo.SendAddonMessage(ns.PREFIX, ("U|%s|%s|%s"):format(table.concat(rolls, ","), winner, reason), channel)
     end
-    Spin(list, rolls, winner, reason, launcher, channel and function()
-        local text = reason ~= "" and ("[Ruleta] %s → ¡%s!"):format(reason, winner)
-            or ("[Ruleta] ¡Le ha tocado a %s!"):format(winner)
+    Spin(list, rolls, winner, reason, ns.FullName(launcher), channel and function()
+        local text = reason ~= "" and ("[Ruleta] %s → ¡%s!"):format(reason, shown)
+            or ("[Ruleta] ¡Le ha tocado a %s!"):format(shown)
         SendChatMessage(text, channel)
     end)
 end
@@ -465,5 +469,5 @@ ns.msgHandlers.U = function(sender, data, channel)
         if k and k >= 0 and k < POCKETS then rolls[#rolls + 1] = k end
     end
     if #rolls == 0 then return end
-    Spin(GroupMembers(), rolls, winner, reason or "", sender)
+    Spin(GroupMembers(), rolls, winner, reason or "", ns.FullName(sender))
 end

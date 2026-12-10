@@ -3,12 +3,15 @@
 -- los miembros de tu hermandad que tengan el addon. Se guardan por hermandad:
 -- si cambias de hermandad, no ves las de la anterior.
 --
--- Cada sugerencia es de su autor (la publica, la reenvía al conectarse y la
--- borra). Los votos los envía cada uno y los reenvía si el autor no los tiene.
+-- Cada sugerencia es de su autor (la publica y la reenvía al conectarse). Los
+-- votos los envía cada uno y los reenvía si el autor no los tiene.
+-- Cualquiera de la hermandad puede borrar una sugerencia. Queda una marca de
+-- borrada, que reenvían quien la borró y el autor, para que no reaparezca.
 local _, ns = ...
 
 local MAX_TEXT = 180
 local MAX_OPEN = 10
+local RESEND_DELETED = 60 * 24 * 3600
 
 local function Me() return ns.ShortName(UnitName("player")) end
 local function Key(author, id) return author .. "#" .. id end
@@ -20,6 +23,16 @@ local function DB()
     CalvitosGuildDB.suggestions[guild] = CalvitosGuildDB.suggestions[guild] or {}
     return CalvitosGuildDB.suggestions[guild]
 end
+
+-- Marcas de borradas de mi hermandad
+local function Deleted()
+    local guild = IsInGuild() and GetGuildInfo("player")
+    if not guild then return nil end
+    CalvitosGuildDB.suggestionsDeleted[guild] = CalvitosGuildDB.suggestionsDeleted[guild] or {}
+    return CalvitosGuildDB.suggestionsDeleted[guild]
+end
+
+local function SendDeleted(author, id, by) ns.SendData("R", ("%s~%d~%s"):format(author, id, by)) end
 
 local function Changed()
     if ns.RefreshWindow then ns.RefreshWindow() end
@@ -77,11 +90,16 @@ function ns.AddSuggestion(text)
 end
 
 function ns.DeleteSuggestion(s)
-    local db = DB()
-    if not db or s.author ~= Me() then return end
-    s.open = false
-    Publish(s)
-    db[Key(s.author, s.id)] = nil
+    local db, deleted = DB(), Deleted()
+    if not db or not deleted then return end
+    local me, key = Me(), Key(s.author, s.id)
+    if s.author == me then
+        s.open = false
+        Publish(s) -- así lo entienden también las versiones antiguas
+    end
+    deleted[key] = { t = time(), by = me }
+    SendDeleted(s.author, s.id, me)
+    db[key] = nil
     Changed()
 end
 
@@ -107,7 +125,16 @@ local function BroadcastMine()
             delay = delay + 1
         end
     end
+    for key, d in pairs(Deleted()) do
+        local author, id = key:match("^(.+)#(%d+)$")
+        if (d.by == me or author == me) and time() - d.t < RESEND_DELETED then
+            C_Timer.After(delay, function() SendDeleted(author, id, d.by) end)
+            delay = delay + 1
+        end
+    end
 end
+
+local reminded = {} -- recordatorios de borrado ya enviados en esta sesión
 
 -- Llega una sugerencia de su autor (nueva, actualizada o borrada)
 ns.dataHandlers.S = function(sender, data)
@@ -116,10 +143,19 @@ ns.dataHandlers.S = function(sender, data)
     local id, open, text, voters = data:match("^(%d+)~(%d)~([^~]*)~?(.*)$")
     if not id then return end
     id = tonumber(id)
-    local key = Key(sender, id)
+    local key, deleted = Key(sender, id), Deleted()
     if open == "0" then
+        deleted[key] = deleted[key] or { t = time(), by = sender }
         db[key] = nil
         Changed()
+        return
+    end
+    -- Ya se borró y el autor no se enteró: se lo recuerdo
+    if deleted[key] then
+        if not reminded[key] then
+            reminded[key] = true
+            SendDeleted(sender, id, deleted[key].by)
+        end
         return
     end
     local s = db[key]
@@ -138,7 +174,23 @@ ns.dataHandlers.S = function(sender, data)
     s.votes[me] = mine
     if (mine and not known[me]) or (not mine and known[me]) then SendVote(s, mine) end
     if isNew then
-        ns.Print(("|cffffd100nueva sugerencia|r de %s: %s  —  /cg sugerencias"):format(sender, text))
+        ns.Print(("|cffffd100nueva sugerencia|r de %s: %s  —  /cg sugerencias"):format(ns.FullName(sender), text))
+    end
+    Changed()
+end
+
+-- Alguien ha borrado una sugerencia
+ns.dataHandlers.R = function(_, data)
+    local db, deleted = DB(), Deleted()
+    if not db then return end
+    local author, id, by = data:match("^([^~]+)~(%d+)~([^~]+)$")
+    if not author then return end
+    local key = Key(author, tonumber(id))
+    local s, isNew = db[key], not deleted[key]
+    deleted[key] = deleted[key] or { t = time(), by = by }
+    db[key] = nil
+    if isNew and s and author == Me() and by ~= author then
+        ns.Print(("%s ha borrado tu sugerencia: «%s»"):format(ns.FullName(by), s.text))
     end
     Changed()
 end

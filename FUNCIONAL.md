@@ -1,6 +1,6 @@
 # CalvitosGuild · Documento funcional
 
-> **Versión documentada: 1.0.0**
+> **Versión documentada: 1.1.0**
 > Este documento describe qué hace el addon y cómo funciona por dentro. Hay que actualizarlo cada vez que se añada, cambie o quite algo, en el mismo cambio que el código.
 
 ---
@@ -24,7 +24,7 @@
 |---|---|
 | `/cg` o clic izquierdo en el botón del minimapa | Abre/cierra la ventana |
 | Clic derecho en el botón del minimapa | Muestra los comandos en el chat |
-| Arrastrar el botón del minimapa | Lo mueve alrededor del minimapa |
+| Arrastrar el botón del minimapa | Lo mueve alrededor del minimapa (siempre pegado al borde, mida lo que mida) |
 | `Escape` | Cierra la ventana |
 
 La ventana mide 800×600 y se puede arrastrar.
@@ -35,6 +35,8 @@ La ventana mide 800×600 y se puede arrastrar.
 ---
 
 ## 3. Pestañas
+
+**Nombres:** en todas las pestañas, avisos y la ruleta se muestra **nombre y apellido**. Por dentro, los datos se guardan y sincronizan solo con el nombre (`ns.ShortName`); el apellido se toma de la lista de la hermandad (`ns.FullName`). Límite conocido: dos miembros con el mismo nombre de pila compartirían datos.
 
 ### 3.1 Miembros
 - Lista de la hermandad con nombre (en el color de su clase), nivel, clase, zona, rango y nota.
@@ -47,7 +49,7 @@ La ventana mide 800×600 y se puede arrastrar.
 - **Columnas:**
   - Dos profesiones principales, con icono, nivel actual/máximo y barra.
   - Cocina, Pesca y Primeros auxilios.
-- Filtro **Toda la hermandad / Conectados** y buscador por nombre o por profesión (*"Alquimia"*).
+- Filtro **Conectados / Todos** (igual que en Miembros, con *Conectados* marcado al abrir) y buscador por nombre o por profesión (*"Alquimia"*).
 - El **nivel máximo** sale en dorado.
 - Primero aparecen los que tienen datos. Los que no tienen el addon salen como *"Sin addon: profesiones desconocidas"*.
 - Pasando el ratón se ve el detalle y la fecha de la última actualización.
@@ -119,7 +121,7 @@ También vale `/cg encargo <texto>`, que lo publica para cualquier profesión.
 - Los datos salen de *Personaje › Estadísticas*. Se ignoran los totales (*"5 j."*, *"Total…"*) y se agrupan los jefes de una misma mazmorra.
 
 ### 3.5 Ranking
-Nueve tarjetas, cada una con el **top 5** (medallas oro, plata y bronce) y debajo **Tu posición: X**. La página tiene scroll.
+Nueve tarjetas, cada una con el **top 5** (medallas oro, plata y bronce) y debajo **Tu posición: X**. Van en 3 columnas y la página tiene scroll.
 
 | Tarjeta | Dato |
 |---|---|
@@ -144,7 +146,8 @@ Buzón para proponer mejoras del addon, **solo visible para tu hermandad**.
 - **Enviar:** cuadro de texto (máximo 170 letras) y **Enviar sugerencia**, o `/cg sugerencia <texto>`.
 - **Votar:** botón con flecha y número de votos. Un clic vota, otro clic quita el voto, y pasando el ratón se ve quién ha votado. No se puede votar la propia.
 - **Ordenar:** **Más votadas** o **Recientes**.
-- **Borrar:** solo las tuyas. Máximo 10 por persona.
+- **Borrar:** **cualquiera de la hermandad** puede borrar cualquier sugerencia, con confirmación. Al autor le sale en el chat quién la borró.
+- Máximo 10 por persona.
 - Al llegar una nueva, sale una línea en el chat.
 - **Privacidad:** viajan solo por el canal de la hermandad y se guardan **separadas por hermandad**. Si cambias de hermandad, dejas de ver las de la anterior.
 
@@ -232,8 +235,9 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 
 **Quién manda sobre cada dato:**
 - **Profesiones y estadísticas:** cada uno las suyas.
-- **Encargos y sugerencias:** son de su **autor**. Solo él los publica, los reenvía y los cierra o borra. Las ofertas y los votos los envía cada uno, y los reenvía si ve que el autor aún no los tiene, por ejemplo porque estaba desconectado.
+- **Encargos y sugerencias:** son de su **autor**. Solo él los publica y los reenvía, y solo él cierra sus encargos. Las ofertas y los votos los envía cada uno, y los reenvía si ve que el autor aún no los tiene, por ejemplo porque estaba desconectado.
 - **"Ya lo envié":** queda una marca de *entregado* durante 14 días. Si el autor estaba desconectado y vuelve a publicar el encargo, quien tenga la marca se lo recuerda y el encargo se cierra solo.
+- **Borrar sugerencias:** puede cualquiera. Queda una marca de borrada que reenvían quien la borró y el autor (durante 60 días). Si alguien vuelve a publicar una borrada, se le recuerda. Los que tengan la 1.0.0 no ven los borrados hechos por otros.
 - **Histórico:**
   - Lo reenvían el autor y el primero que lo hizo, para que llegue también a quien no estaba conectado.
   - Solo se aceptan entradas que envíe el autor o alguien que lo hizo, y lo que diga el autor manda.
@@ -258,6 +262,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | ↳ `H` | Histórico: `autor~id~profesión~estado~cerrado~quienes~texto` (estado `d`/`c`/`e`) |
 | ↳ `S` | Sugerencia: `id~abierta~texto~votantes` |
 | ↳ `L` | Voto: `autor~id~1\|0` |
+| ↳ `R` | Sugerencia borrada: `autor~id~quién` |
 
 ---
 
@@ -275,6 +280,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `ordersDone` | Marcas de *entregado* (14 días) |
 | `orderHistory` | Histórico de encargos (30 días) |
 | `suggestions` | Sugerencias: hermandad → `autor#id` → sugerencia |
+| `suggestionsDeleted` | Marcas de sugerencias borradas: hermandad → `autor#id` → cuándo y quién |
 | `dataRev` | Versión del formato de datos (migraciones) |
 
 ---

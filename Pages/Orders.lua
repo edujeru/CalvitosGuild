@@ -3,7 +3,7 @@ local _, ns = ...
 local UI = ns.UI
 local C = UI.C
 
-local X = { text = 42, author = 400, offers = 512 }
+local X = { text = 42, author = 360, offers = 500 }
 local ROW_H = 40
 
 local page = {
@@ -74,17 +74,17 @@ local function GetRow(i)
     r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     r.text = UI.Font(r, "GameFontHighlight", C.text, 13)
     r.text:SetPoint("TOPLEFT", X.text, -6)
-    r.text:SetWidth(345)
+    r.text:SetWidth(308)
     r.text:SetJustifyH("LEFT")
     r.sub = UI.Font(r, nil, C.faint)
     r.sub:SetPoint("TOPLEFT", r.text, "BOTTOMLEFT", 0, -3)
     r.author = UI.Font(r, "GameFontHighlight", nil, 12)
     r.author:SetPoint("LEFT", X.author, 0)
-    r.author:SetWidth(105)
+    r.author:SetWidth(136)
     r.author:SetJustifyH("LEFT")
     r.offers = UI.Font(r, nil, C.green)
     r.offers:SetPoint("LEFT", X.offers, 0)
-    r.offers:SetWidth(120)
+    r.offers:SetWidth(136)
     r.offers:SetJustifyH("LEFT")
 
     r.button = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
@@ -97,7 +97,7 @@ local function GetRow(i)
         if o.author == me then
             ns.ShowCloseOrder(o)
         elseif o.offers[me] then
-            StaticPopup_Show("CALVITOS_ORDER_SENT", o.author, nil, o)
+            StaticPopup_Show("CALVITOS_ORDER_SENT", ns.FullName(o.author), nil, o)
         else
             ns.OfferOrder(o)
         end
@@ -118,15 +118,15 @@ local function GetRow(i)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(ns.ProfName(o.prof), 1, 0.82, 0)
         GameTooltip:AddLine(o.text, 1, 1, 1, true)
-        GameTooltip:AddLine(("Pedido por %s, %s"):format(o.author, Ago(o.id)), 0.7, 0.7, 0.7)
+        GameTooltip:AddLine(("Pedido por %s, %s"):format(ns.FullName(o.author), Ago(o.id)), 0.7, 0.7, 0.7)
         local names = OfferNames(o)
         if #names > 0 then
             GameTooltip:AddLine(" ")
             GameTooltip:AddLine("Pueden hacerlo:", 0.45, 0.85, 0.45)
-            for _, n in ipairs(names) do GameTooltip:AddLine("  " .. n, 1, 1, 1) end
+            for _, n in ipairs(names) do GameTooltip:AddLine("  " .. ns.FullName(n), 1, 1, 1) end
         end
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("Clic: susurrar a " .. o.author, 0.6, 0.6, 0.6)
+        GameTooltip:AddLine("Clic: susurrar a " .. ns.FullName(o.author), 0.6, 0.6, 0.6)
         GameTooltip:Show()
     end)
     r:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -155,19 +155,19 @@ local function GetHistRow(i)
     r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     r.text = UI.Font(r, "GameFontHighlight", C.text, 13)
     r.text:SetPoint("TOPLEFT", X.text, -6)
-    r.text:SetWidth(345)
+    r.text:SetWidth(308)
     r.text:SetJustifyH("LEFT")
     r.sub = UI.Font(r, nil, C.faint)
     r.sub:SetPoint("TOPLEFT", r.text, "BOTTOMLEFT", 0, -3)
-    r.sub:SetWidth(345)
+    r.sub:SetWidth(308)
     r.sub:SetJustifyH("LEFT")
     r.author = UI.Font(r, "GameFontHighlight", nil, 12)
     r.author:SetPoint("LEFT", X.author, 0)
-    r.author:SetWidth(105)
+    r.author:SetWidth(136)
     r.author:SetJustifyH("LEFT")
     r.who = UI.Font(r, "GameFontHighlight", nil, 12)
     r.who:SetPoint("TOPLEFT", X.offers, -6)
-    r.who:SetWidth(120)
+    r.who:SetWidth(136)
     r.who:SetJustifyH("LEFT")
     r.dur = UI.Font(r, nil, C.faint)
     r.dur:SetPoint("TOPLEFT", r.who, "BOTTOMLEFT", 0, -3)
@@ -188,7 +188,7 @@ local function GetHistRow(i)
         GameTooltip:AddLine(ns.ProfName(h.prof), 1, 0.82, 0)
         GameTooltip:AddLine(h.text, 1, 1, 1, true)
         GameTooltip:AddLine(" ")
-        GameTooltip:AddDoubleLine("Lo pidió", h.author, 0.7, 0.7, 0.7, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Lo pidió", ns.FullName(h.author), 0.7, 0.7, 0.7, 1, 1, 1)
         GameTooltip:AddDoubleLine("Abierto", date("%d/%m/%Y %H:%M", h.id), 0.7, 0.7, 0.7, 1, 1, 1)
         GameTooltip:AddDoubleLine("Cerrado", date("%d/%m/%Y %H:%M", h.closed), 0.7, 0.7, 0.7, 1, 1, 1)
         GameTooltip:AddDoubleLine("Tiempo", Duration(h.closed - h.id), 0.7, 0.7, 0.7, 1, 1, 1)
@@ -196,7 +196,7 @@ local function GetHistRow(i)
         if #h.resolvers > 0 then
             GameTooltip:AddLine(" ")
             GameTooltip:AddLine("Lo hizo:", 0.45, 0.85, 0.45)
-            for _, n in ipairs(h.resolvers) do GameTooltip:AddLine("  " .. n, 1, 1, 1) end
+            for _, n in ipairs(h.resolvers) do GameTooltip:AddLine("  " .. ns.FullName(n), 1, 1, 1) end
         end
         GameTooltip:Show()
     end)
@@ -315,11 +315,11 @@ local function RefreshHistory()
         r.text:SetText(h.text)
         r.sub:SetText(("%s  ·  %s » %s"):format(ns.ProfName(h.prof), Date(h.id), Date(h.closed)))
         local m = roster[h.author]
-        r.author:SetText(h.author)
+        r.author:SetText(ns.FullName(h.author))
         r.author:SetTextColor(UI.ClassColor(m and m.class))
         local st = STATUS[h.status] or STATUS.c
         if h.status == "d" and #h.resolvers > 0 then
-            r.who:SetText(table.concat(h.resolvers, ", "))
+            r.who:SetText(ns.FullNames(h.resolvers))
             local rm = roster[h.resolvers[1]]
             r.who:SetTextColor(UI.ClassColor(rm and rm.class))
             r.dur:SetText("tardó " .. Duration(h.closed - h.id))
@@ -370,10 +370,10 @@ function page:Refresh()
         r.text:SetText(o.text)
         r.sub:SetText(("%s  ·  %s"):format(ns.ProfName(o.prof), Ago(o.id)))
         local m = roster[o.author]
-        r.author:SetText(o.author)
+        r.author:SetText(ns.FullName(o.author))
         r.author:SetTextColor(UI.ClassColor(m and m.class))
         local names = OfferNames(o)
-        r.offers:SetText(#names > 0 and table.concat(names, ", ") or "—")
+        r.offers:SetText(#names > 0 and ns.FullNames(names) or "—")
         if mine then
             r.button:SetText("Cerrar")
             r.button:Enable()

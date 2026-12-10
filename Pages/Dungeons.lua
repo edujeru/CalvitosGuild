@@ -3,9 +3,9 @@ local _, ns = ...
 local UI = ns.UI
 local C = UI.C
 
-local SIDE_W = 170
+local SIDE_W = 210
 local ROW_H = 26
-local COL_NAME, COL_COUNT = 6, 350
+local COL_NAME, COL_COUNT = 6, 312
 
 local page = {
     order = 4,
@@ -23,7 +23,7 @@ local function GetRow(i)
     local r = UI.Row(content, i, ROW_H)
     r.name = UI.Font(r, nil, C.text, 12)
     r.name:SetPoint("LEFT", COL_NAME, 0)
-    r.name:SetWidth(330)
+    r.name:SetWidth(296)
     r.name:SetJustifyH("LEFT")
     r.bar = UI.Bar(r, 160, 6)
     r.bar:SetPoint("LEFT", COL_COUNT, 0)
@@ -108,7 +108,7 @@ function page:Create(f)
     line:SetHeight(1)
 
     local _
-    _, content = UI.Scroll(right, -86, 12, 584)
+    _, content = UI.Scroll(right, -86, 12, 544)
 
     empty = UI.Font(f, "GameFontHighlight", C.muted)
     empty:SetPoint("CENTER", right, "CENTER")
@@ -188,7 +188,7 @@ function page:Refresh()
     right:Show()
 
     local m = roster[selected]
-    right.title:SetText(selected)
+    right.title:SetText(ns.FullName(selected))
     right.title:SetTextColor(UI.ClassColor(m and m.class))
     right.sub:SetText(m and ("Nivel %d %s"):format(m.level, m.classLocal) or "")
 

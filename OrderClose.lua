@@ -42,7 +42,7 @@ local function Candidates()
     if filter == "" then return out end
     local filtered = {}
     for _, c in ipairs(out) do
-        if strlower(c.name):find(filter, 1, true) then filtered[#filtered + 1] = c end
+        if strlower(ns.FullName(c.name)):find(filter, 1, true) then filtered[#filtered + 1] = c end
     end
     return filtered
 end
@@ -53,7 +53,7 @@ local function UpdateLabel()
         label:SetTextColor(C.faint[1], C.faint[2], C.faint[3])
         deliver:Disable()
     else
-        label:SetText(table.concat(picked, ", "))
+        label:SetText(ns.FullNames(picked))
         label:SetTextColor(C.text[1], C.text[2], C.text[3])
         deliver:Enable()
     end
@@ -103,7 +103,7 @@ local function RefreshList()
         r.who = c.name
         r.bg:SetColorTexture(0, 0, 0, 0)
         if c.offered then r.bg:SetColorTexture(C.mine[1], C.mine[2], C.mine[3], 1) end
-        r.name:SetText(c.name)
+        r.name:SetText(ns.FullName(c.name))
         r.name:SetTextColor(UI.ClassColor(c.class))
         r.name:SetAlpha(c.online and 1 or 0.6)
         r.tag:SetText(c.offered and "se ofreció" or (c.online and "|cff888888conectado|r" or ""))

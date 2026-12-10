@@ -288,7 +288,7 @@ function UI.MemberList(parent, width, onSelect)
                 buttons[i] = b
             end
             b.item = item
-            b.name:SetText(item.name)
+            b.name:SetText(ns.FullName(item.name))
             b.name:SetTextColor(UI.ClassColor(item.class))
             b.sub:SetText(item.sub or "")
             local sel = item.name == selected
@@ -309,6 +309,8 @@ end
 ---------------------------------------------------------------------------
 -- Datos de la hermandad
 ---------------------------------------------------------------------------
+local fullNames = {} -- nombre -> "Nombre Apellido"
+
 function ns.GetRoster()
     local list = {}
     if not IsInGuild() then return list end
@@ -317,8 +319,10 @@ function ns.GetRoster()
         if name then
             local y, mo, d, h
             if GetGuildRosterLastOnline then y, mo, d, h = GetGuildRosterLastOnline(i) end
+            local short, full = ns.ShortName(name), ns.CleanFullName(name)
+            fullNames[short] = full
             list[#list + 1] = {
-                name = ns.ShortName(name), rank = rankName or "", level = level or 0,
+                name = short, full = full, rank = rankName or "", level = level or 0,
                 classLocal = classLocal or "", class = classFile, zone = zone or "",
                 note = note or "", online = online and true or false,
                 lastOnline = { y or 0, mo or 0, d or 0, h or 0 },
@@ -334,11 +338,24 @@ function ns.RosterMap()
     return map
 end
 
+-- "Nombre Apellido" de un miembro (o el nombre tal cual si no se conoce)
+function ns.FullName(name)
+    if not fullNames[name] then ns.GetRoster() end
+    return fullNames[name] or name
+end
+
+-- "Nombre Apellido, Nombre Apellido" a partir de una lista de nombres
+function ns.FullNames(list)
+    local out = {}
+    for i, name in ipairs(list) do out[i] = ns.FullName(name) end
+    return table.concat(out, ", ")
+end
+
 -- Nombre con el color de su clase, para el chat y los avisos
 function ns.ColorName(name, roster)
     local m = (roster or ns.RosterMap())[name]
     local r, g, b = UI.ClassColor(m and m.class)
-    return ("|cff%02x%02x%02x%s|r"):format(math.floor(r * 255), math.floor(g * 255), math.floor(b * 255), name)
+    return ("|cff%02x%02x%02x%s|r"):format(math.floor(r * 255), math.floor(g * 255), math.floor(b * 255), ns.FullName(name))
 end
 
 function ns.SortMembers(list)

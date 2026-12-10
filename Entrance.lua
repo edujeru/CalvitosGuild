@@ -74,7 +74,7 @@ local function ShowNext()
     end
 
     local m = ns.RosterMap()[item.name]
-    banner.name:SetText(item.name .. " se ha conectado")
+    banner.name:SetText(ns.FullName(item.name) .. " se ha conectado")
     banner.name:SetTextColor(ns.UI.ClassColor(m and m.class))
     banner.text:SetText("«" .. item.text .. "»")
     banner:SetAlpha(1)

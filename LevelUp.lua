@@ -7,7 +7,7 @@ local lastLeveled        -- { name, level } del último que subió
 
 local function Announce(name, level)
     lastLeveled = { name = name, level = level }
-    local text = ("¡%s ha subido a nivel %d!"):format(name, level)
+    local text = ("¡%s ha subido a nivel %d!"):format(ns.FullName(name), level)
     ns.Print(text .. " Escribe |cffffd100/cg felicitar|r para felicitarle.")
     RaidNotice_AddMessage(RaidWarningFrame, text, ChatTypeInfo["GUILD"])
     PlaySound(888) -- sonido de subir de nivel
@@ -38,7 +38,7 @@ function ns.Congratulate()
         ns.Print("Nadie ha subido de nivel desde que te conectaste.")
         return
     end
-    SendChatMessage(("¡Felicidades %s por el nivel %d!"):format(lastLeveled.name, lastLeveled.level), "GUILD")
+    SendChatMessage(("¡Felicidades %s por el nivel %d!"):format(ns.FullName(lastLeveled.name), lastLeveled.level), "GUILD")
 end
 
 local ev = CreateFrame("Frame")

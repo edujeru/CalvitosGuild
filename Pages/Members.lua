@@ -3,7 +3,7 @@ local _, ns = ...
 local UI = ns.UI
 local C = UI.C
 
-local X = { name = 8, level = 152, class = 196, zone = 292, rank = 458, note = 574 }
+local X = { name = 8, level = 172, class = 210, zone = 294, rank = 450, note = 566 }
 local ROW_H = 30
 
 local page = {
@@ -20,15 +20,15 @@ local Invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
 local function GetRow(i)
     if rows[i] then return rows[i] end
     local r = UI.Row(content, i, ROW_H)
-    UI.NameCell(r, X.name, 126)
+    UI.NameCell(r, X.name, 146)
     UI.LevelCell(r, X.level)
     r.class = UI.Font(r, nil, C.soft)
     r.class:SetPoint("LEFT", X.class, 0)
-    r.class:SetWidth(90)
+    r.class:SetWidth(80)
     r.class:SetJustifyH("LEFT")
     r.zone = UI.Font(r, nil, C.muted)
     r.zone:SetPoint("LEFT", X.zone, 0)
-    r.zone:SetWidth(160)
+    r.zone:SetWidth(150)
     r.zone:SetJustifyH("LEFT")
     r.rank = UI.Font(r, nil, C.goldText)
     r.rank:SetPoint("LEFT", X.rank, 0)
@@ -36,7 +36,7 @@ local function GetRow(i)
     r.rank:SetJustifyH("LEFT")
     r.note = UI.Font(r, nil, C.faint)
     r.note:SetPoint("LEFT", X.note, 0)
-    r.note:SetWidth(178)
+    r.note:SetWidth(184)
     r.note:SetJustifyH("LEFT")
 
     r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -53,7 +53,7 @@ local function GetRow(i)
         local m = self.data
         if not m then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(m.name, UI.ClassColor(m.class))
+        GameTooltip:AddLine(m.full, UI.ClassColor(m.class))
         GameTooltip:AddLine(("Nivel %d %s"):format(m.level, m.classLocal), 0.9, 0.9, 0.9)
         GameTooltip:AddLine(m.online and m.zone or ("Desconectado " .. ns.LastOnlineText(m)), 0.7, 0.7, 0.7)
         GameTooltip:AddLine("Rango: " .. m.rank, 1, 0.82, 0)
@@ -90,7 +90,7 @@ function page:Refresh()
     local me = UnitName("player")
     local list = {}
     for _, m in ipairs(ns.GetRoster()) do
-        if (m.online or showAll) and (filter == "" or strlower(m.name):find(filter, 1, true)) then
+        if (m.online or showAll) and (filter == "" or strlower(m.full):find(filter, 1, true)) then
             list[#list + 1] = m
         end
     end
@@ -101,7 +101,7 @@ function page:Refresh()
         r.data = m
         UI.Stripe(r, i, m.name == me)
         r:SetAlpha(m.online and 1 or 0.5)
-        UI.SetName(r, m.name, m.class)
+        UI.SetName(r, m.full, m.class)
         r.level:SetText(m.level)
         r.class:SetText(m.classLocal)
         r.zone:SetText(m.online and m.zone or ns.LastOnlineText(m))

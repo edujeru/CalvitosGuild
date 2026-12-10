@@ -9,9 +9,19 @@ function ns.Print(msg)
 end
 local Print = ns.Print
 
--- Nombre sin reino, siempre igual para el mismo personaje.
--- Este servidor puede enviar "Nombre-Reino" o "Nombre Reino"; los nombres
--- de personaje nunca llevan guion ni espacio, así que se corta ahí.
+-- En este cliente los personajes tienen apellido: llega como "Nombre Apellido"
+-- o "Nombre-Apellido" (a veces con un número de servidor detrás).
+-- "Nombre Apellido" para mostrar en pantalla:
+function ns.CleanFullName(name)
+    if not name then return name end
+    if name:find(" ") then return (name:match("^[^%-]+")) end
+    local first, rest = name:match("^([^%-]+)%-(.+)$")
+    if not first then return name end
+    if rest:find("%d") then return first end -- reino o servidor, no apellido
+    return first .. " " .. rest
+end
+
+-- Solo el nombre: es la clave con la que se guardan y sincronizan los datos
 function ns.ShortName(name)
     if not name then return name end
     if Ambiguate then name = Ambiguate(name, "short") end
@@ -44,6 +54,7 @@ local DEFAULTS = {
     ordersDone = {},     -- encargos ya entregados: "autor#id" -> { t, by } (para no resucitarlos)
     orderHistory = {},   -- histórico de encargos de los últimos 30 días: "autor#id" -> entrada
     suggestions = {},    -- buzón de sugerencias: hermandad -> "autor#id" -> sugerencia
+    suggestionsDeleted = {}, -- sugerencias borradas: hermandad -> "autor#id" -> { t, by }
 }
 
 ---------------------------------------------------------------------------
@@ -53,7 +64,8 @@ local minimapButton
 
 local function UpdateMinimapPosition()
     local angle = math.rad(CalvitosGuildDB.minimap.angle)
-    local radius = 80
+    -- Pegado al borde, mida lo que mida el minimapa
+    local radius = Minimap:GetWidth() / 2 + 5
     minimapButton:ClearAllPoints()
     minimapButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
 end
@@ -142,6 +154,10 @@ local function CreateMinimapButton()
 
     minimapButton = b
     UpdateMinimapPosition()
+    -- Otros addons pueden cambiar el tamaño del minimapa después de cargar
+    Minimap:HookScript("OnSizeChanged", UpdateMinimapPosition)
+    b:RegisterEvent("PLAYER_ENTERING_WORLD")
+    b:SetScript("OnEvent", UpdateMinimapPosition)
     if CalvitosGuildDB.minimap.hide then b:Hide() end
 end
 

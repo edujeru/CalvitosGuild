@@ -32,8 +32,8 @@ local cards = {}
 local function CreateCard(parent, cat, col, row)
     local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     UI.Backdrop(card, C.card, C.line)
-    card:SetSize(180, 214)
-    card:SetPoint("TOPLEFT", 2 + col * 190, -8 - row * 224)
+    card:SetSize(244, 214)
+    card:SetPoint("TOPLEFT", 2 + col * 252, -8 - row * 224)
 
     local frame = UI.Solid(card, "BACKGROUND", { 0, 0, 0 })
     frame:SetSize(30, 30)
@@ -49,14 +49,14 @@ local function CreateCard(parent, cat, col, row)
     title:SetText(cat.title)
     local metric = UI.Font(card, nil, C.faint, 10)
     metric:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
-    metric:SetWidth(128)
+    metric:SetWidth(192)
     metric:SetJustifyH("LEFT")
     metric:SetText(cat.metric)
 
     card.entries = {}
     for i = 1, TOP do
         local e = CreateFrame("Frame", nil, card)
-        e:SetSize(160, 20)
+        e:SetSize(224, 20)
         e:SetPoint("TOPLEFT", 10, -52 - (i - 1) * 24)
         e.medal = UI.Disc(e, "ARTWORK", MEDALS[i], 17)
         e.medal:SetPoint("LEFT")
@@ -65,7 +65,7 @@ local function CreateCard(parent, cat, col, row)
         e.pos:SetText(i)
         e.name = UI.Font(e, "GameFontHighlight", nil, 12)
         e.name:SetPoint("LEFT", e.medal, "RIGHT", 7, 0)
-        e.name:SetWidth(90)
+        e.name:SetWidth(152)
         e.name:SetJustifyH("LEFT")
         e.value = UI.Font(e, "GameFontHighlight", C.text, 12)
         e.value:SetPoint("RIGHT")
@@ -117,9 +117,9 @@ function page:Create(f)
     -- Con más de 8 tarjetas no caben: van dentro de una lista con scroll
     local _, content = UI.Scroll(f, -4)
     for i, cat in ipairs(CATEGORIES) do
-        cards[i] = CreateCard(content, cat, (i - 1) % 4, math.floor((i - 1) / 4))
+        cards[i] = CreateCard(content, cat, (i - 1) % 3, math.floor((i - 1) / 3))
     end
-    content:SetHeight(8 + math.ceil(#CATEGORIES / 4) * 224)
+    content:SetHeight(8 + math.ceil(#CATEGORIES / 3) * 224)
 end
 
 function page:Refresh()
@@ -133,7 +133,7 @@ function page:Refresh()
             local v = values[k]
             if v then
                 local m = roster[v.name]
-                e.name:SetText(v.name)
+                e.name:SetText(ns.FullName(v.name))
                 e.name:SetTextColor(UI.ClassColor(m and m.class))
                 e.value:SetText(cat.fmt and cat.fmt(v.value) or UI.FormatNumber(v.value))
                 e:Show()

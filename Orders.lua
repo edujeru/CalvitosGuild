@@ -174,14 +174,14 @@ function ns.CloseOrder(o, resolvers)
         o.open = false
         Publish(o)
         h = Record(o, #resolvers > 0 and "d" or "c", resolvers)
-        ns.Print(#resolvers > 0 and ("encargo entregado por %s."):format(table.concat(resolvers, ", "))
+        ns.Print(#resolvers > 0 and ("encargo entregado por %s."):format(ns.FullNames(resolvers))
             or "encargo cancelado.")
     elseif o.offers[me] then
         resolvers = { me }
         Done()[key] = { t = time(), by = me }
         SendDone(o.author, o.id, resolvers)
         h = Record(o, "d", resolvers)
-        ns.Print(("encargo de %s marcado como enviado."):format(o.author))
+        ns.Print(("encargo de %s marcado como enviado."):format(ns.FullName(o.author)))
     else
         return
     end
@@ -200,7 +200,7 @@ function ns.OfferOrder(o)
     if m and m.online then
         SendChatMessage(("[Encargos] ¡Puedo hacerte tu encargo! (%s: %s)"):format(ns.ProfName(o.prof), o.text), "WHISPER", nil, o.author)
     end
-    ns.Print(("le has dicho a %s que puedes hacerle el encargo."):format(o.author))
+    ns.Print(("le has dicho a %s que puedes hacerle el encargo."):format(ns.FullName(o.author)))
     Changed()
 end
 
@@ -229,11 +229,11 @@ end
 local function Alert(o)
     if not CalvitosGuildDB.orderAlerts or not ns.OrderIsForMe(o) then return end
     ns.Banner({
-        title = ("Nuevo encargo de %s"):format(o.author),
+        title = ("Nuevo encargo de %s"):format(ns.FullName(o.author)),
         text = ("%s: %s"):format(ns.ProfName(o.prof), o.text),
         icon = ns.ProfIcon(o.prof), sound = 8959,
     })
-    ns.Print(("|cffffd100nuevo encargo|r de %s (%s): %s  —  /cg encargos para verlo"):format(o.author, ns.ProfName(o.prof), o.text))
+    ns.Print(("|cffffd100nuevo encargo|r de %s (%s): %s  —  /cg encargos para verlo"):format(ns.FullName(o.author), ns.ProfName(o.prof), o.text))
 end
 
 -- Llega un encargo (nuevo, actualizado o cerrado) de su autor
@@ -283,11 +283,11 @@ ns.dataHandlers.X = function(sender, data)
     o.offers[sender] = time()
     if author == Me() then
         ns.Banner({
-            title = ("¡%s puede hacerte el encargo!"):format(sender),
+            title = ("¡%s puede hacerte el encargo!"):format(ns.FullName(sender)),
             text = ("%s: %s"):format(ns.ProfName(o.prof), o.text),
             icon = ICON_OFFER, color = GREEN, sound = 888,
         })
-        ns.Print(("%s puede hacerte el encargo «%s». Susúrrale para quedar."):format(sender, o.text))
+        ns.Print(("%s puede hacerte el encargo «%s». Susúrrale para quedar."):format(ns.FullName(sender), o.text))
         Publish(o) -- para que todos vean la oferta
     end
     Changed()
@@ -310,12 +310,12 @@ ns.dataHandlers.Z = function(sender, data)
     if author == Me() and not already then
         if o then
             ns.Banner({
-                title = ("%s ya te ha enviado el encargo"):format(table.concat(resolvers, ", ")),
+                title = ("%s ya te ha enviado el encargo"):format(ns.FullNames(resolvers)),
                 text = ("%s: %s  ·  Mira tu correo"):format(ns.ProfName(o.prof), o.text),
                 icon = ICON_OFFER, color = GREEN, sound = 888,
             })
         end
-        ns.Print(("%s ha marcado tu encargo como enviado. Mira tu correo."):format(table.concat(resolvers, ", ")))
+        ns.Print(("%s ha marcado tu encargo como enviado. Mira tu correo."):format(ns.FullNames(resolvers)))
         Publish({ id = id, prof = o and o.prof or "Any", open = false, text = "", offers = {} })
         if History()[key] then PublishHistory(History()[key]) end
     end

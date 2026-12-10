@@ -1,5 +1,13 @@
 # CalvitosGuild
 
+## 1.1.0
+Changes suggested by the guild.
+- Every tab, notice and the roulette now shows the character's first name **and surname**.
+- The **Professions** filter now matches **Members**: "Conectados" first (and selected), then "Todos".
+- The minimap button now sits on the edge of the minimap whatever its size, instead of in the middle of the map.
+- **Anyone** in the guild can delete a suggestion (with a confirmation). The author is told who deleted it.
+- Rankings are laid out in 3 columns so full names fit.
+
 ## 1.0.0
 First complete version.
 - New **Suggestions** tab: guild members can post ideas to improve the addon and vote for the ones they like. Suggestions only travel through the guild channel, so only your guild sees them.
