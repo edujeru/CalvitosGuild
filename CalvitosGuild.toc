@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: CalvitosGuild
 ## Notes: Addon de la hermandad Calvitos
-## Version: 1.1.0
+## Version: 1.1.1
 ## SavedVariables: CalvitosGuildDB
 ## X-Curse-Project-ID: 1849001
 

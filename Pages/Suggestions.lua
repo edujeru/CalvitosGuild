@@ -18,9 +18,7 @@ local rows = {}
 local Ago = UI.Ago
 
 StaticPopupDialogs["CALVITOS_SUGGESTION_DELETE"] = {
-    text = "¿Borrar la sugerencia de %s?
-
-Se borrará para toda la hermandad.",
+    text = "¿Borrar la sugerencia de %s?\n\nSe borrará para toda la hermandad.",
     button1 = "Borrar",
     button2 = "Cancelar",
     OnAccept = function(_, s) if s then ns.DeleteSuggestion(s) end end,

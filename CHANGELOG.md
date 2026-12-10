@@ -1,5 +1,8 @@
 # CalvitosGuild
 
+## 1.1.1
+- Fixed the **Suggestions** tab not showing up in 1.1.0.
+
 ## 1.1.0
 Changes suggested by the guild.
 - Every tab, notice and the roulette now shows the character's first name **and surname**.
