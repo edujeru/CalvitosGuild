@@ -320,6 +320,6 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 2. Añade los cambios a `CHANGELOG.md` y **actualiza este documento**.
 3. Haz commit y push a `main`.
 4. Crea y sube la etiqueta: `git tag vX.Y.Z` y `git push origin vX.Y.Z`.
-5. GitHub Actions (`.github/workflows/release.yml`) empaqueta el addon y lo sube a CurseForge (proyecto 1849001).
+5. GitHub Actions comprueba la sintaxis de todos los `.lua` (`check.yml`, también en cada subida a `main`) y, solo si pasa, `release.yml` empaqueta el addon y lo sube a CurseForge (proyecto 1849001).
 
 `README.md`, `DESCRIPTION.md` y este documento no van dentro del addon publicado (ver `.pkgmeta`).
