@@ -36,6 +36,8 @@ La ventana mide 800×600 y se puede arrastrar.
 
 ## 3. Pestañas
 
+**Ordenar tablas:** en Miembros, Profesiones, Encargos (abiertos e histórico) y Sugerencias se puede pulsar el título de una columna. Primer clic ordena (texto de la A a la Z; números y fechas de mayor a menor), el segundo invierte y el tercero vuelve al orden normal. Las filas sin dato van al final. En Sugerencias, pulsar *Más votadas / Recientes* quita el orden por columna. Mazmorras ordena por sus dos columnas; Ranking son tarjetas y no se ordena. El orden elegido no se guarda entre sesiones.
+
 **Nombres:** en todas las pestañas, avisos y la ruleta se muestra **nombre y apellido**. Por dentro, los datos se guardan y sincronizan solo con el nombre (`ns.ShortName`); el apellido se toma de la lista de la hermandad (`ns.FullName`). Límite conocido: dos miembros con el mismo nombre de pila compartirían datos.
 
 ### 3.1 Miembros

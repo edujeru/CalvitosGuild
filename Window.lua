@@ -155,18 +155,89 @@ function UI.SearchBox(parent, width, placeholder, onChange)
     return e
 end
 
--- Títulos de columna en dorado con línea debajo. cols = { {texto, x}, ... }
-function UI.ColumnHeaders(parent, y, cols, left)
-    left = left or 10
+-- Orden elegido en las cabeceras de una tabla. Sin columna (key = nil) la
+-- lista se queda en su orden normal.
+local function NewSort(onChange)
+    local sort = { buttons = {} }
+    function sort:Update()
+        for _, b in ipairs(self.buttons) do
+            b.arrow:SetShown(b.key == self.key)
+            b.arrow:SetTexture(self.asc and "Interface\\Buttons\\Arrow-Up-Up" or "Interface\\Buttons\\Arrow-Down-Up")
+        end
+    end
+    function sort:Reset()
+        self.key = nil
+        self:Update()
+    end
+    -- Clic: ordenar; segundo clic: al revés; tercero: orden normal
+    function sort:Click(key, descFirst)
+        if self.key ~= key then
+            self.key, self.asc = key, not descFirst
+        elseif self.asc == not descFirst then
+            self.asc = not self.asc
+        else
+            self.key = nil
+        end
+        self:Update()
+        onChange()
+    end
+    -- getters[key](elemento) devuelve el valor a comparar (nil va siempre al final)
+    function sort:Apply(list, getters)
+        local get = self.key and getters[self.key]
+        if not get then return list end
+        local pos, val = {}, {}
+        for i, item in ipairs(list) do
+            local v = get(item)
+            pos[item], val[item] = i, type(v) == "string" and strlower(v) or v
+        end
+        table.sort(list, function(a, b)
+            local x, y = val[a], val[b]
+            if x == y then return pos[a] < pos[b] end
+            if x == nil then return false end
+            if y == nil then return true end
+            if self.asc then return x < y end
+            return x > y
+        end)
+        return list
+    end
+    return sort
+end
+
+-- Títulos de columna en dorado con línea debajo.
+-- cols = { {texto, x, key, mayorPrimero}, ... }. Con onChange, las columnas con
+-- key se pueden pulsar para ordenar; devuelve el orden elegido.
+function UI.ColumnHeaders(parent, y, cols, onChange)
+    local left = 10
+    local sort = onChange and NewSort(onChange)
     for _, col in ipairs(cols) do
-        local h = UI.Font(parent, "GameFontNormalSmall", C.goldText)
-        h:SetPoint("TOPLEFT", left + col[2], y)
-        h:SetText(col[1])
+        local text, x, key, descFirst = unpack(col)
+        if sort and key then
+            local b = CreateFrame("Button", nil, parent)
+            b:SetPoint("TOPLEFT", left + x, y + 4)
+            local label = UI.Font(b, "GameFontNormalSmall", C.goldText)
+            label:SetPoint("LEFT")
+            label:SetText(text)
+            b.key = key
+            b.arrow = b:CreateTexture(nil, "OVERLAY")
+            b.arrow:SetSize(12, 12)
+            b.arrow:SetPoint("LEFT", label, "RIGHT", 2, 0)
+            b.arrow:Hide()
+            b:SetSize(label:GetStringWidth() + 16, 18)
+            b:SetScript("OnClick", function() sort:Click(key, descFirst) end)
+            b:SetScript("OnEnter", function() label:SetTextColor(1, 1, 1) end)
+            b:SetScript("OnLeave", function() label:SetTextColor(C.goldText[1], C.goldText[2], C.goldText[3]) end)
+            sort.buttons[#sort.buttons + 1] = b
+        else
+            local h = UI.Font(parent, "GameFontNormalSmall", C.goldText)
+            h:SetPoint("TOPLEFT", left + x, y)
+            h:SetText(text)
+        end
     end
     local line = UI.Solid(parent, "BORDER", C.line)
     line:SetPoint("TOPLEFT", 0, y - 16)
     line:SetPoint("TOPRIGHT", 0, y - 16)
     line:SetHeight(1)
+    return sort
 end
 
 -- Lista con scroll. Devuelve el scrollframe y el contenedor de filas.
@@ -315,14 +386,14 @@ function ns.GetRoster()
     local list = {}
     if not IsInGuild() then return list end
     for i = 1, GetNumGuildMembers() do
-        local name, rankName, _, level, classLocal, zone, note, _, online, _, classFile = GetGuildRosterInfo(i)
+        local name, rankName, rankIndex, level, classLocal, zone, note, _, online, _, classFile = GetGuildRosterInfo(i)
         if name then
             local y, mo, d, h
             if GetGuildRosterLastOnline then y, mo, d, h = GetGuildRosterLastOnline(i) end
             local short, full = ns.ShortName(name), ns.CleanFullName(name)
             fullNames[short] = full
             list[#list + 1] = {
-                name = short, full = full, rank = rankName or "", level = level or 0,
+                name = short, full = full, rank = rankName or "", rankIndex = rankIndex or 99, level = level or 0,
                 classLocal = classLocal or "", class = classFile, zone = zone or "",
                 note = note or "", online = online and true or false,
                 lastOnline = { y or 0, mo or 0, d or 0, h or 0 },

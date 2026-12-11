@@ -13,8 +13,25 @@ local page = {
     footer = "Dorado = nivel máximo  ·  Ratón encima: detalle  ·  Solo miembros con el addon tienen datos",
 }
 local onlineOnly, filter = true, ""
-local content
+local content, sort
 local rows = {}
+
+local function PrimRank(i)
+    return function(item) return item.prims and item.prims[i] and item.prims[i].rank end
+end
+local function SecRank(col)
+    return function(item)
+        for _, p in ipairs(item.secs or {}) do
+            if SEC_COLS[p.abbr or ""] == col and p.rank > 0 then return p.rank end
+        end
+    end
+end
+local SORT = {
+    name = function(item) return item.m.full end,
+    level = function(item) return item.m.level end,
+    prim1 = PrimRank(1), prim2 = PrimRank(2),
+    coc = SecRank("coc"), pes = SecRank("pes"), pa = SecRank("pa"),
+}
 
 local function PrimCell(r, x)
     local s = CreateFrame("Frame", nil, r)
@@ -100,10 +117,11 @@ function page:Create(f)
     end)
     search:SetPoint("TOPRIGHT", -14, -10)
 
-    UI.ColumnHeaders(f, -50, {
-        { "NOMBRE", X.name }, { "NV", X.level + 4 }, { "PRINCIPAL 1", X.prim1 }, { "PRINCIPAL 2", X.prim2 },
-        { "COCINA", X.coc }, { "PESCA", X.pes }, { "P. AUXILIOS", X.pa },
-    })
+    sort = UI.ColumnHeaders(f, -50, {
+        { "NOMBRE", X.name, "name" }, { "NV", X.level + 4, "level", true },
+        { "PRINCIPAL 1", X.prim1, "prim1", true }, { "PRINCIPAL 2", X.prim2, "prim2", true },
+        { "COCINA", X.coc, "coc", true }, { "PESCA", X.pes, "pes", true }, { "P. AUXILIOS", X.pa, "pa", true },
+    }, function() page:Refresh() end)
     local _
     _, content = UI.Scroll(f, -70)
 end
@@ -125,6 +143,7 @@ function page:Refresh()
         if (a.prims ~= nil) ~= (b.prims ~= nil) then return a.prims ~= nil end
         return a.m.name < b.m.name
     end)
+    sort:Apply(list, SORT)
 
     for i, item in ipairs(list) do
         local m, prims, secs = item.m, item.prims, item.secs

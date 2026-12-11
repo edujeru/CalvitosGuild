@@ -3,6 +3,7 @@
 ## 1.1.2
 - Clicking a member to whisper or invite now uses the first name **and surname**.
 - Level-up alerts show as they happen, without having to open the window.
+- Tables in Members, Professions, Orders (open and history) and Suggestions can be sorted by clicking a column title.
 
 ## 1.1.1
 - Fixed the **Suggestions** tab not showing up in 1.1.0.

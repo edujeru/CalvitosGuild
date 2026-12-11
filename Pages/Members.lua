@@ -12,10 +12,19 @@ local page = {
     footer = "Clic: susurrar  ·  Clic derecho: invitar a grupo",
 }
 local showAll, filter = false, ""
-local content
+local content, sort
 local rows = {}
 
 local Invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
+
+local SORT = {
+    name = function(m) return m.full end,
+    level = function(m) return m.level end,
+    class = function(m) return m.classLocal end,
+    zone = function(m) return m.online and m.zone or nil end,
+    rank = function(m) return m.rankIndex end,
+    note = function(m) return m.note ~= "" and m.note or nil end,
+}
 
 local function GetRow(i)
     if rows[i] then return rows[i] end
@@ -77,10 +86,10 @@ function page:Create(f)
     end)
     search:SetPoint("TOPRIGHT", -14, -10)
 
-    UI.ColumnHeaders(f, -50, {
-        { "NOMBRE", X.name }, { "NV", X.level + 4 }, { "CLASE", X.class },
-        { "ZONA", X.zone }, { "RANGO", X.rank }, { "NOTA", X.note },
-    })
+    sort = UI.ColumnHeaders(f, -50, {
+        { "NOMBRE", X.name, "name" }, { "NV", X.level + 4, "level", true }, { "CLASE", X.class, "class" },
+        { "ZONA", X.zone, "zone" }, { "RANGO", X.rank, "rank" }, { "NOTA", X.note, "note" },
+    }, function() page:Refresh() end)
     local _
     _, content = UI.Scroll(f, -70)
 end
@@ -95,6 +104,7 @@ function page:Refresh()
         end
     end
     ns.SortMembers(list)
+    sort:Apply(list, SORT)
 
     for i, m in ipairs(list) do
         local r = GetRow(i)

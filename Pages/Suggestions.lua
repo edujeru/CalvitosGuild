@@ -12,7 +12,11 @@ local page = {
     footer = "Solo las ven los miembros de tu hermandad que tienen el addon  ·  Vota las que te gusten",
 }
 local order = "top"
-local content, empty, edit
+local content, empty, edit, sort
+local SORT = {
+    votes = function(s) return s.count end,
+    text = function(s) return s.text end,
+}
 local rows = {}
 
 local Ago = UI.Ago
@@ -132,6 +136,7 @@ function page:Create(f)
 
     local toggle = UI.Toggle(f, { "Más votadas", "Recientes" }, function(i)
         order = i == 1 and "top" or "new"
+        sort:Reset()
         page:Refresh()
     end)
     toggle:SetPoint("TOPLEFT", 14, -70)
@@ -139,7 +144,8 @@ function page:Create(f)
     note:SetPoint("TOPRIGHT", -16, -78)
     note:SetText("Solo para los miembros de la hermandad")
 
-    UI.ColumnHeaders(f, -110, { { "VOTOS", 10 }, { "SUGERENCIA", 66 } })
+    sort = UI.ColumnHeaders(f, -110, { { "VOTOS", 10, "votes", true }, { "SUGERENCIA", 66, "text" } },
+        function() page:Refresh() end)
     local _
     _, content = UI.Scroll(f, -130)
     empty = UI.Font(f, nil, C.faint, 12)
@@ -150,7 +156,7 @@ function page:Refresh()
     if not content then return end
     local me = ns.ShortName(UnitName("player"))
     local roster = ns.RosterMap()
-    local list = ns.GetSuggestions(order)
+    local list = sort:Apply(ns.GetSuggestions(order), SORT)
     for i, s in ipairs(list) do
         local r = GetRow(i)
         r.data = s

@@ -14,6 +14,7 @@ local page = {
 local HISTORY = 4 -- modo del filtro "Histórico"
 local selectedProf, mode, histMine = "Any", 1, false
 local content, empty, edit, profLabel, toggle, histToggle, alertCheck, hdrOpen, hdrHist
+local openSort, histSort
 local profButtons, rows, hrows = {}, {}, {}
 
 local Ago = UI.Ago
@@ -64,6 +65,20 @@ local function Submit()
         edit:ClearFocus()
     end
 end
+
+local OPEN_SORT = {
+    text = function(o) return o.text end,
+    author = function(o) return ns.FullName(o.author) end,
+    offers = function(o)
+        local n = #OfferNames(o)
+        return n > 0 and n or nil
+    end,
+}
+local HIST_SORT = {
+    closed = function(h) return h.closed end,
+    author = function(h) return ns.FullName(h.author) end,
+    who = function(h) return h.resolvers[1] and ns.FullName(h.resolvers[1]) end,
+}
 
 local function GetRow(i)
     if rows[i] then return rows[i] end
@@ -286,14 +301,14 @@ function page:Create(f)
 
     hdrOpen = CreateFrame("Frame", nil, f)
     hdrOpen:SetAllPoints()
-    UI.ColumnHeaders(hdrOpen, -146, {
-        { "ENCARGO", X.text }, { "LO PIDE", X.author }, { "PUEDEN HACERLO", X.offers },
-    })
+    openSort = UI.ColumnHeaders(hdrOpen, -146, {
+        { "ENCARGO", X.text, "text" }, { "LO PIDE", X.author, "author" }, { "PUEDEN HACERLO", X.offers, "offers", true },
+    }, function() page:Refresh() end)
     hdrHist = CreateFrame("Frame", nil, f)
     hdrHist:SetAllPoints()
-    UI.ColumnHeaders(hdrHist, -146, {
-        { "ENCARGO  ·  ABIERTO » CERRADO", X.text }, { "LO PIDIÓ", X.author }, { "LO HIZO", X.offers },
-    })
+    histSort = UI.ColumnHeaders(hdrHist, -146, {
+        { "ENCARGO  ·  ABIERTO » CERRADO", X.text, "closed", true }, { "LO PIDIÓ", X.author, "author" }, { "LO HIZO", X.offers, "who" },
+    }, function() page:Refresh() end)
     local _
     _, content = UI.Scroll(f, -166)
     empty = UI.Font(f, nil, C.faint, 12)
@@ -305,7 +320,7 @@ end
 local function RefreshHistory()
     local me = ns.ShortName(UnitName("player"))
     local roster = ns.RosterMap()
-    local list = ns.GetOrderHistory(histMine)
+    local list = histSort:Apply(ns.GetOrderHistory(histMine), HIST_SORT)
     for i, h in ipairs(list) do
         local r = GetHistRow(i)
         r.data = h
@@ -360,6 +375,8 @@ function page:Refresh()
             list[#list + 1] = o
         end
     end
+
+    openSort:Apply(list, OPEN_SORT)
 
     for i, o in ipairs(list) do
         local r = GetRow(i)
