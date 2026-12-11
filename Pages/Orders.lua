@@ -132,7 +132,7 @@ local function GetRow(i)
     r:SetScript("OnLeave", function() GameTooltip:Hide() end)
     r:SetScript("OnClick", function(self)
         local o = self.data
-        if o and o.author ~= ns.ShortName(UnitName("player")) then ChatFrame_OpenChat("/w " .. o.author .. " ") end
+        if o and o.author ~= ns.ShortName(UnitName("player")) then ns.Whisper(ns.FullName(o.author)) end
     end)
     rows[i] = r
     return r

@@ -33,6 +33,22 @@ local function Scan()
     initialized = true
 end
 
+-- El que sube lo avisa al momento a los demás con el addon (sin depender de
+-- que el juego refresque la lista de la hermandad)
+ns.msgHandlers.N = function(sender, data)
+    local level = tonumber(data)
+    if not level or (known[sender] and level <= known[sender]) then return end
+    known[sender] = level
+    if CalvitosGuildDB.levelAlerts then Announce(sender, level) end
+end
+
+-- Para quien no tiene el addon: pide la lista y la revisa, sin esperar a que
+-- el juego avise de que ha cambiado
+local function Poll()
+    ns.RequestRoster()
+    Scan()
+end
+
 function ns.Congratulate()
     if not lastLeveled then
         ns.Print("Nadie ha subido de nivel desde que te conectaste.")
@@ -50,13 +66,14 @@ ev:SetScript("OnEvent", function(self, event, arg1)
         Scan()
     elseif event == "PLAYER_LEVEL_UP" then
         known[UnitName("player")] = arg1
+        ns.Send("N|" .. arg1)
         if CalvitosGuildDB.announceOwn and IsInGuild() then
             SendChatMessage(("¡He subido a nivel %d!"):format(arg1), "GUILD")
         end
     elseif event == "PLAYER_ENTERING_WORLD" then
         self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-        -- Pide la lista de la hermandad cada minuto para detectar subidas
+        -- Revisa la hermandad cada 30 segundos para detectar subidas
         ns.RequestRoster()
-        C_Timer.NewTicker(60, ns.RequestRoster)
+        C_Timer.NewTicker(30, Poll)
     end
 end)

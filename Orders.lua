@@ -198,7 +198,7 @@ function ns.OfferOrder(o)
     -- Susurro al autor si está conectado, para que se entere aunque no mire el tablón
     local m = ns.RosterMap()[o.author]
     if m and m.online then
-        SendChatMessage(("[Encargos] ¡Puedo hacerte tu encargo! (%s: %s)"):format(ns.ProfName(o.prof), o.text), "WHISPER", nil, o.author)
+        SendChatMessage(("[Encargos] ¡Puedo hacerte tu encargo! (%s: %s)"):format(ns.ProfName(o.prof), o.text), "WHISPER", nil, ns.FullName(o.author))
     end
     ns.Print(("le has dicho a %s que puedes hacerle el encargo."):format(ns.FullName(o.author)))
     Changed()

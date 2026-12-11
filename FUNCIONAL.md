@@ -1,6 +1,6 @@
 # CalvitosGuild · Documento funcional
 
-> **Versión documentada: 1.1.1**
+> **Versión documentada: 1.1.2**
 > Este documento describe qué hace el addon y cómo funciona por dentro. Hay que actualizarlo cada vez que se añada, cambie o quite algo, en el mismo cambio que el código.
 
 ---
@@ -42,7 +42,7 @@ La ventana mide 800×600 y se puede arrastrar.
 - Lista de la hermandad con nombre (en el color de su clase), nivel, clase, zona, rango y nota.
 - Filtro **Conectados / Todos** y buscador por nombre.
 - A los desconectados se les muestra *"hace X"* en lugar de la zona, y su fila sale atenuada.
-- **Clic:** susurrar. **Clic derecho:** invitar al grupo. Pasando el ratón se ve la ficha completa.
+- **Clic:** susurrar. **Clic derecho:** invitar al grupo. Ambos usan nombre y apellido (`ns.Whisper` fija el destinatario sin pasar por `/w`). Pasando el ratón se ve la ficha completa.
 - Tu fila va resaltada.
 
 ### 3.2 Profesiones
@@ -164,6 +164,8 @@ Buzón para proponer mejoras del addon, **solo visible para tu hermandad**.
 | **Muerte por caída** | Cuando alguien muere por caída | Aviso rojo con una frase graciosa al azar y *"unos X metros"* | `/cg caidas` |
 | **Ruleta** | `/cg ruleta [pregunta]` en grupo | Ruleta de casino para todo el grupo | — |
 
+**Subida de nivel:** quien tiene el addon la avisa al momento a los demás. Para el resto, se revisa la lista de la hermandad cada 30 segundos.
+
 **Frase de entrada:**
 - `/cg entrada <frase>` la guarda (máximo 120 letras); es una por personaje.
 - `/cg entrada probar` la muestra como la verán los demás.
@@ -251,6 +253,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `Q` | Pedir sincronización |
 | `P\|…` | Profesiones: `nombre:nivel:máximo:tipo:icono;…` |
 | `F\|metros` | Muerte por caída |
+| `N\|nivel` | He subido de nivel |
 | `U\|tiradas\|ganador\|pregunta` | Ruleta (canal del grupo) |
 | `C\|tipo\|i\|n\|trozo` | Mensaje largo troceado, de los tipos de abajo |
 | ↳ `M` | Estadísticas: `clave=valor;…` |

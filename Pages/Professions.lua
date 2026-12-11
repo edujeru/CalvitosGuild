@@ -61,7 +61,7 @@ local function GetRow(i)
     r.none:SetText("Sin addon: profesiones desconocidas")
 
     r:SetScript("OnClick", function(self)
-        if self.data then ChatFrame_OpenChat("/w " .. self.data.name .. " ") end
+        if self.data then ns.Whisper(self.data.full) end
     end)
     r:SetScript("OnEnter", function(self)
         local m = self.data

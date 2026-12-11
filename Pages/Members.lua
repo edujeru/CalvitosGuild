@@ -44,9 +44,9 @@ local function GetRow(i)
         local m = self.data
         if not m then return end
         if button == "RightButton" then
-            Invite(m.name)
+            Invite(m.full)
         else
-            ChatFrame_OpenChat("/w " .. m.name .. " ")
+            ns.Whisper(m.full)
         end
     end)
     r:SetScript("OnEnter", function(self)

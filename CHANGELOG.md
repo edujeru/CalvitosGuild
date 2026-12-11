@@ -1,5 +1,9 @@
 # CalvitosGuild
 
+## 1.1.2
+- Clicking a member to whisper or invite now uses the first name **and surname**.
+- Level-up alerts show as they happen, without having to open the window.
+
 ## 1.1.1
 - Fixed the **Suggestions** tab not showing up in 1.1.0.
 

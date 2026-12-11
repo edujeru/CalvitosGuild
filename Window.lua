@@ -332,6 +332,18 @@ function ns.GetRoster()
     return list
 end
 
+-- Abre el chat para susurrar a "Nombre Apellido". Se fija el destinatario
+-- directamente: si se escribe "/w Nombre Apellido", el chat solo coge el nombre.
+function ns.Whisper(name)
+    local open = (ChatFrameUtil and ChatFrameUtil.OpenChat) or ChatFrame_OpenChat
+    open("")
+    local box = (ChatFrameUtil and ChatFrameUtil.GetActiveWindow or ChatEdit_GetActiveWindow)()
+    if not box then return end
+    box:SetAttribute("chatType", "WHISPER")
+    box:SetAttribute("tellTarget", name)
+    if box.UpdateHeader then box:UpdateHeader() else ChatEdit_UpdateHeader(box) end
+end
+
 function ns.RosterMap()
     local map = {}
     for _, m in ipairs(ns.GetRoster()) do map[m.name] = m end
