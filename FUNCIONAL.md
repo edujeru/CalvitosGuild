@@ -1,6 +1,6 @@
 # CalvitosGuild · Documento funcional
 
-> **Versión documentada: 1.1.2**
+> **Versión documentada: 1.2.1**
 > Este documento describe qué hace el addon y cómo funciona por dentro. Hay que actualizarlo cada vez que se añada, cambie o quite algo, en el mismo cambio que el código.
 
 ---
