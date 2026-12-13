@@ -1,6 +1,6 @@
 # CalvitosGuild · Documento funcional
 
-> **Versión documentada: 1.3.0**
+> **Versión documentada: 1.3.1**
 > Este documento describe qué hace el addon y cómo funciona por dentro. Hay que actualizarlo cada vez que se añada, cambie o quite algo, en el mismo cambio que el código.
 
 ---
@@ -201,6 +201,7 @@ Buzón para proponer mejoras del addon, **solo visible para tu hermandad**.
 | `/cg entradas` | Ver o no las frases de los demás |
 | `/cg main` | Marca el personaje actual como el principal de tu cuenta |
 | `/cg alters` | Compartir o no con la hermandad qué personajes son tuyos (por defecto, sí) |
+| `/cg bancolog` | Prueba (experimental): con el banco de la hermandad abierto, vuelca en el chat el registro de cada pestaña y del dinero |
 | `/cg encargos` | Abrir la pestaña Encargos |
 | `/cg encargo <texto>` | Pedir algo a cualquier profesión |
 | `/cg sugerencias` | Abrir la pestaña Sugerencias |
@@ -316,6 +317,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `Orders.lua` | Lógica y sincronización de encargos e histórico |
 | `Suggestions.lua` | Lógica y sincronización de sugerencias |
 | `Alts.lua` | Alters: lista de personajes de tu cuenta, envío y `ns.BuildAlts` |
+| `BankLog.lua` | Prueba del registro del banco (`/cg bancolog`), aún sin pestaña |
 | `Window.lua` | Ventana, pestañas, componentes de interfaz (`ns.UI`) y datos de la hermandad (`ns.GetRoster`, `ns.RosterMap`, `ns.ColorName`) |
 | `OrderClose.lua` | Ventana *"¿Quién te lo hizo?"* |
 | `Pages/*.lua` | Una pestaña cada uno: Members (1), Professions (2), Orders (3), Dungeons (4), Ranking (5), Suggestions (6) |

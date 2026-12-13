@@ -95,6 +95,7 @@ local HELP = {
     "/cg ruleta [pregunta] - ruleta entre los del grupo (/cg ruleta prueba: demostración)",
     "/cg caidas - activar/desactivar avisos de muertes por caída",
     "/cg quien - ver quién tiene el addon y su versión",
+    "/cg bancolog - prueba: leer el registro del banco de la hermandad (con el banco abierto)",
     "/cg main - este personaje es el principal de tu cuenta",
     "/cg alters - compartir o no qué personajes son tuyos",
     "/cg sync - enviar tus datos y pedir los de los demás",
@@ -242,6 +243,8 @@ SlashCmdList["CALVITOSGUILD"] = function(msg)
         ns.DebugStats(rest)
     elseif cmd == "quien" or cmd == "quién" then
         ns.WhoHasAddon()
+    elseif cmd == "bancolog" then
+        ns.BankLogTest()
     elseif cmd == "main" then
         ns.SetMain()
     elseif cmd == "alters" then
