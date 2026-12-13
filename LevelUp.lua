@@ -27,7 +27,8 @@ local function Scan()
             if initialized and old and level > old and name ~= me and CalvitosGuildDB.levelAlerts then
                 Announce(name, level)
             end
-            known[name] = level
+            -- La lista puede traer un nivel viejo unos segundos: el nivel solo sube
+            if not old or level > old then known[name] = level end
         end
     end
     initialized = true

@@ -1,5 +1,9 @@
 # CalvitosGuild
 
+## 1.3.0
+- **Alts:** the addon now knows which characters belong to the same account. Members shows "Main (+N)" / "Alter de X", a **Solo mains** filter and the alts in the tooltip, and search finds a player by any of their characters. Set your main with `/cg main`; `/cg alters` stops sharing. Guild notes like "Alt de X" are understood too.
+- Fixed the level-up alert showing twice.
+
 ## 1.2.1
 - Clicking a member to whisper or invite now uses the first name **and surname**.
 - Level-up alerts show as they happen, without having to open the window.

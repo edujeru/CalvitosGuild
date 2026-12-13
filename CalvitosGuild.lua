@@ -55,6 +55,11 @@ local DEFAULTS = {
     orderHistory = {},   -- histórico de encargos de los últimos 30 días: "autor#id" -> entrada
     suggestions = {},    -- buzón de sugerencias: hermandad -> "autor#id" -> sugerencia
     suggestionsDeleted = {}, -- sugerencias borradas: hermandad -> "autor#id" -> { t, by }
+    accountId = nil,     -- identificador de mi cuenta (para saber qué personajes son mis alters)
+    myChars = {},        -- personajes míos que han entrado con el addon
+    mainChar = nil,      -- mi personaje principal (/cg main)
+    shareAlts = true,    -- compartir con la hermandad qué personajes son míos
+    alts = {},           -- cuentas de otros: id -> { main, chars }
 }
 
 ---------------------------------------------------------------------------
@@ -90,6 +95,8 @@ local HELP = {
     "/cg ruleta [pregunta] - ruleta entre los del grupo (/cg ruleta prueba: demostración)",
     "/cg caidas - activar/desactivar avisos de muertes por caída",
     "/cg quien - ver quién tiene el addon y su versión",
+    "/cg main - este personaje es el principal de tu cuenta",
+    "/cg alters - compartir o no qué personajes son tuyos",
     "/cg sync - enviar tus datos y pedir los de los demás",
     "/cg debug - ver los mensajes del addon que llegan",
     "/cg stats [texto] - ver/buscar estadísticas del personaje",
@@ -235,6 +242,10 @@ SlashCmdList["CALVITOSGUILD"] = function(msg)
         ns.DebugStats(rest)
     elseif cmd == "quien" or cmd == "quién" then
         ns.WhoHasAddon()
+    elseif cmd == "main" then
+        ns.SetMain()
+    elseif cmd == "alters" then
+        ns.ToggleShareAlts()
     elseif cmd == "sync" then
         ns.SyncAll()
     elseif cmd == "debug" then

@@ -1,6 +1,6 @@
 # CalvitosGuild · Documento funcional
 
-> **Versión documentada: 1.2.1**
+> **Versión documentada: 1.3.0**
 > Este documento describe qué hace el addon y cómo funciona por dentro. Hay que actualizarlo cada vez que se añada, cambie o quite algo, en el mismo cambio que el código.
 
 ---
@@ -46,6 +46,7 @@ La ventana mide 800×600 y se puede arrastrar.
 - A los desconectados se les muestra *"hace X"* en lugar de la zona, y su fila sale atenuada.
 - **Clic:** susurrar. **Clic derecho:** invitar al grupo. Ambos usan nombre y apellido (`ns.Whisper` fija el destinatario sin pasar por `/w`). Pasando el ratón se ve la ficha completa.
 - Tu fila va resaltada.
+- **Alters:** el addon sabe qué personajes son de la misma cuenta (ver 6). En la columna Nota sale *"Main (+N)"* o *"Alter de X"* si la nota está vacía, y la ficha lista los demás personajes. El botón **Solo mains** oculta los alters, y el buscador también encuentra a un jugador por el nombre de cualquiera de sus personajes.
 
 ### 3.2 Profesiones
 - **Columnas:**
@@ -166,7 +167,9 @@ Buzón para proponer mejoras del addon, **solo visible para tu hermandad**.
 | **Muerte por caída** | Cuando alguien muere por caída | Aviso rojo con una frase graciosa al azar y *"unos X metros"* | `/cg caidas` |
 | **Ruleta** | `/cg ruleta [pregunta]` en grupo | Ruleta de casino para todo el grupo | — |
 
-**Subida de nivel:** quien tiene el addon la avisa al momento a los demás. Para el resto, se revisa la lista de la hermandad cada 30 segundos.
+**Alters:** los datos guardados del addon son comunes a toda la cuenta, así que cada personaje que entra se apunta en `myChars` y la lista se envía a la hermandad 10 s después de entrar. Solo se reconocen personajes que hayan entrado con el addon; además se leen las notas *"Alt de X"*, *"Alter de X"*, *"Alt: X"* o *"Reroll de X"*. El principal es el que se marca con `/cg main` o, si no, el de más nivel.
+
+**Subida de nivel:** quien tiene el addon la avisa al momento a los demás. La lista de la hermandad nunca baja un nivel ya conocido (evita avisos dobles). Para el resto, se revisa la lista de la hermandad cada 30 segundos.
 
 **Frase de entrada:**
 - `/cg entrada <frase>` la guarda (máximo 120 letras); es una por personaje.
@@ -196,6 +199,8 @@ Buzón para proponer mejoras del addon, **solo visible para tu hermandad**.
 | `/cg ayuda` | Lista de comandos (también sale con cualquier comando desconocido) |
 | `/cg entrada [frase \| probar \| borrar]` | Tu frase de entrada |
 | `/cg entradas` | Ver o no las frases de los demás |
+| `/cg main` | Marca el personaje actual como el principal de tu cuenta |
+| `/cg alters` | Compartir o no con la hermandad qué personajes son tuyos (por defecto, sí) |
 | `/cg encargos` | Abrir la pestaña Encargos |
 | `/cg encargo <texto>` | Pedir algo a cualquier profesión |
 | `/cg sugerencias` | Abrir la pestaña Sugerencias |
@@ -256,6 +261,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `P\|…` | Profesiones: `nombre:nivel:máximo:tipo:icono;…` |
 | `F\|metros` | Muerte por caída |
 | `N\|nivel` | He subido de nivel |
+| `C\|A\|…` | Alters: `idCuenta;principal;personaje,personaje…` (sin personajes = dejar de compartir) |
 | `U\|tiradas\|ganador\|pregunta` | Ruleta (canal del grupo) |
 | `C\|tipo\|i\|n\|trozo` | Mensaje largo troceado, de los tipos de abajo |
 | ↳ `M` | Estadísticas: `clave=valor;…` |
@@ -284,6 +290,8 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `orders` | Encargos abiertos: `autor#id` → encargo |
 | `ordersDone` | Marcas de *entregado* (14 días) |
 | `orderHistory` | Histórico de encargos (30 días) |
+| `accountId`, `myChars`, `mainChar`, `shareAlts` | Identificador de tu cuenta, personajes tuyos que han entrado con el addon, tu principal y si se comparten |
+| `alts` | Cuentas de otros: id → principal y personajes |
 | `suggestions` | Sugerencias: hermandad → `autor#id` → sugerencia |
 | `suggestionsDeleted` | Marcas de sugerencias borradas: hermandad → `autor#id` → cuándo y quién |
 | `dataRev` | Versión del formato de datos (migraciones) |
@@ -307,6 +315,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `Roulette.lua` | Ruleta de casino del grupo |
 | `Orders.lua` | Lógica y sincronización de encargos e histórico |
 | `Suggestions.lua` | Lógica y sincronización de sugerencias |
+| `Alts.lua` | Alters: lista de personajes de tu cuenta, envío y `ns.BuildAlts` |
 | `Window.lua` | Ventana, pestañas, componentes de interfaz (`ns.UI`) y datos de la hermandad (`ns.GetRoster`, `ns.RosterMap`, `ns.ColorName`) |
 | `OrderClose.lua` | Ventana *"¿Quién te lo hizo?"* |
 | `Pages/*.lua` | Una pestaña cada uno: Members (1), Professions (2), Orders (3), Dungeons (4), Ranking (5), Suggestions (6) |
