@@ -1,5 +1,9 @@
 # CalvitosGuild
 
+## 1.4.0
+- New **Raids** tab: raid order, boss strategies (Onyxia, The Barrow Deeps, Hyjal Summit) and gear sheets per class and spec. Your own class and spec are picked automatically; you can pick another sheet by hand. Some data is still marked PENDING (Umbrinoth, The Wild King and the gear lists).
+- New **Chat** tab: guild chat inside the window, keeps the last 100 messages and lets you write.
+
 ## 1.3.1
 - Experimental: `/cg bancolog` tests whether the guild bank log can be read (no tab yet).
 

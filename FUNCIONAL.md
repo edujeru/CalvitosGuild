@@ -1,6 +1,6 @@
 # CalvitosGuild · Documento funcional
 
-> **Versión documentada: 1.3.1**
+> **Versión documentada: 1.4.0**
 > Este documento describe qué hace el addon y cómo funciona por dentro. Hay que actualizarlo cada vez que se añada, cambie o quite algo, en el mismo cambio que el código.
 
 ---
@@ -154,6 +154,22 @@ Buzón para proponer mejoras del addon, **solo visible para tu hermandad**.
 - Al llegar una nueva, sale una línea en el chat.
 - **Privacidad:** viajan solo por el canal de la hermandad y se guardan **separadas por hermandad**. Si cambias de hermandad, dejas de ver las de la anterior.
 
+### 3.7 Raids
+Orden de las raids, estrategia de cada boss y equipo recomendado. Dos modos (selector arriba a la izquierda):
+
+- **Equipo** (por defecto): lista lateral con *Preparación general* y una ficha por clase y especialización. Al abrir se **selecciona sola la de tu personaje**: la clase se lee de `UnitClass` y la especialización de la pestaña de talentos con más puntos (`GetNumTalentTabs` / `GetTalentTabInfo`, protegido con `pcall`; si el cliente no lo permite, sale la ficha de la clase). Si pulsas otra ficha de tu clase se guarda en `raidSpec` y manda sobre la detección (Druida Feral gato u oso, doble especialización). Tu ficha sale la primera, marcada *(tú)*.
+- **Raids y bosses**: las raids en orden (Onyxia's Lair, The Barrow Deeps, Hyjal Summit) con sus bosses debajo. Una raid muestra tamaño, nivel, entrada y lista de bosses; un boss, su estrategia (roles, habilidades, fases y error típico).
+- Todo el contenido está en `Data/Raids.lua` (`ns.RAIDS`, `ns.GEAR_GENERAL`, `ns.GEAR`); rellenarlo no toca la interfaz. Lo que falta sale en rojo como PENDIENTE: Umbrinoth y The Wild King, y en el equipo el set de tier, estadísticas y mejor equipo de todas las fichas (las guías aún no tienen listas finales). Los textos son resúmenes con palabras propias de las guías de method.gg.
+- Los nombres de habilidades están en inglés; no hay imágenes de posición (son de terceros).
+
+### 3.8 Chat
+Chat de la hermandad dentro de la ventana.
+
+- Muestra los mensajes del canal de hermandad con la hora y el nombre en el color de su clase. Guarda los **últimos 100** (`chatLog`), también los recibidos con la ventana cerrada, y los recupera al reiniciar el juego.
+- Un cuadro abajo para escribir (máximo 255 letras); **Enter** envía al chat de hermandad.
+- Los enlaces de objetos se pueden pasar el ratón y pulsar. La rueda sube y baja (con Mayús, más rápido).
+- No incluye el canal de oficiales.
+
 ---
 
 ## 4. Avisos y extras
@@ -293,6 +309,8 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `orderHistory` | Histórico de encargos (30 días) |
 | `accountId`, `myChars`, `mainChar`, `shareAlts` | Identificador de tu cuenta, personajes tuyos que han entrado con el addon, tu principal y si se comparten |
 | `alts` | Cuentas de otros: id → principal y personajes |
+| `chatLog` | Últimos 100 mensajes del chat de hermandad |
+| `raidSpec` | Ficha de equipo elegida a mano en Raids |
 | `suggestions` | Sugerencias: hermandad → `autor#id` → sugerencia |
 | `suggestionsDeleted` | Marcas de sugerencias borradas: hermandad → `autor#id` → cuándo y quién |
 | `dataRev` | Versión del formato de datos (migraciones) |
@@ -316,11 +334,12 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `Roulette.lua` | Ruleta de casino del grupo |
 | `Orders.lua` | Lógica y sincronización de encargos e histórico |
 | `Suggestions.lua` | Lógica y sincronización de sugerencias |
+| `Data/Raids.lua` | Contenido de la pestaña Raids (raids, bosses, equipo) |
 | `Alts.lua` | Alters: lista de personajes de tu cuenta, envío y `ns.BuildAlts` |
 | `BankLog.lua` | Prueba del registro del banco (`/cg bancolog`), aún sin pestaña |
 | `Window.lua` | Ventana, pestañas, componentes de interfaz (`ns.UI`) y datos de la hermandad (`ns.GetRoster`, `ns.RosterMap`, `ns.ColorName`) |
 | `OrderClose.lua` | Ventana *"¿Quién te lo hizo?"* |
-| `Pages/*.lua` | Una pestaña cada uno: Members (1), Professions (2), Orders (3), Dungeons (4), Ranking (5), Suggestions (6) |
+| `Pages/*.lua` | Una pestaña cada uno: Members (1), Professions (2), Orders (3), Dungeons (4), Ranking (5), Suggestions (6), Raids (7), Chat (8) |
 | `Media/*.tga` | Logo, círculo (discos de color) y piezas de la ruleta (gajo, madera, tapete, estrella, bola) |
 
 **Limitaciones del cliente que condicionan el diseño:**
