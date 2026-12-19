@@ -61,7 +61,6 @@ local DEFAULTS = {
     shareAlts = true,    -- compartir con la hermandad qué personajes son míos
     alts = {},           -- cuentas de otros: id -> { main, chars }
     chatLog = {},        -- últimos mensajes del chat de hermandad (pestaña Chat)
-    raidSpec = nil,      -- ficha de equipo elegida a mano en Raids ("CLASE:spec")
 }
 
 ---------------------------------------------------------------------------

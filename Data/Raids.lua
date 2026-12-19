@@ -52,39 +52,3 @@ ns.RAIDS = {
         },
     },
 }
-
----------------------------------------------------------------------------
--- Equipo
----------------------------------------------------------------------------
-ns.GEAR_GENERAL = {
-    title = "Preparación general",
-    text = "|cffffd100Antes de entrar|r\n- Repara el equipo y lleva consumibles: pociones, comida y frascos.\n- Onyxia: lleva Protección contra el miedo (la pone un sacerdote) para la fase final.\n\n|cffffd100Mejor equipo (BiS) y sets|r\nLas guías todavía no tienen listas finales y el juego oculta las estadísticas del botín hasta que alguien lo recoge, así que las fichas de cada clase están por completar: " .. P,
-}
-
-local PEND = "Set de tier 1 y bonos: " .. P .. "\nPrioridad de estadísticas: " .. P .. "\nMejor equipo antes de la raid: " .. P .. "\nConsejos de raid: " .. P
-
--- class: token en inglés; spec: nombre; tabs: pestañas de talentos que la activan;
--- alt: solo se elige a mano
-local function G(class, spec, role, tabs, text, alt)
-    ns.GEAR[#ns.GEAR + 1] = { class = class, spec = spec, role = role, tabs = tabs, text = text or PEND, alt = alt }
-end
-ns.GEAR = {}
-G("DRUID", "Equilibrio", "Daño", { 1 })
-G("DRUID", "Feral (gato)", "Daño", { 2 })
-G("DRUID", "Feral (oso)", "Tanque", { 2 }, nil, true)
-G("DRUID", "Restauración", "Sanador", { 3 })
-G("HUNTER", nil, "Daño", { 1, 2, 3 })
-G("MAGE", nil, "Daño", { 1, 2, 3 })
-G("PALADIN", "Sagrado", "Sanador", { 1 })
-G("PALADIN", "Protección", "Tanque", { 2 })
-G("PALADIN", "Reprensión", "Daño", { 3 })
-G("PRIEST", "Disciplina", "Sanador", { 1 })
-G("PRIEST", "Sagrado", "Sanador", { 2 })
-G("PRIEST", "Sombras", "Daño", { 3 }, PEND .. "\n\nConsejo: en Onyxia, la Protección contra el miedo evita que te pongan en fuga en la fase final.")
-G("ROGUE", nil, "Daño", { 1, 2, 3 })
-G("SHAMAN", "Elemental", "Daño", { 1 })
-G("SHAMAN", "Mejora", "Daño", { 2 })
-G("SHAMAN", "Restauración", "Sanador", { 3 })
-G("WARLOCK", nil, "Daño", { 1, 2, 3 })
-G("WARRIOR", "Armas / Furia", "Daño", { 1, 2 })
-G("WARRIOR", "Protección", "Tanque", { 3 })

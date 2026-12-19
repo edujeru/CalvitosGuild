@@ -155,11 +155,10 @@ Buzón para proponer mejoras del addon, **solo visible para tu hermandad**.
 - **Privacidad:** viajan solo por el canal de la hermandad y se guardan **separadas por hermandad**. Si cambias de hermandad, dejas de ver las de la anterior.
 
 ### 3.7 Raids
-Orden de las raids, estrategia de cada boss y equipo recomendado. Dos modos (selector arriba a la izquierda):
+Orden de las raids y estrategia de cada boss.
 
-- **Equipo** (por defecto): lista lateral con *Preparación general* y una ficha por clase y especialización. Al abrir se **selecciona sola la de tu personaje**: la clase se lee de `UnitClass` y la especialización de la pestaña de talentos con más puntos (`GetNumTalentTabs` / `GetTalentTabInfo`, protegido con `pcall`; si el cliente no lo permite, sale la ficha de la clase). Si pulsas otra ficha de tu clase se guarda en `raidSpec` y manda sobre la detección (Druida Feral gato u oso, doble especialización). Tu ficha sale la primera, marcada *(tú)*.
-- **Raids y bosses**: las raids en orden (Onyxia's Lair, The Barrow Deeps, Hyjal Summit) con sus bosses debajo. Una raid muestra tamaño, nivel, entrada y lista de bosses; un boss, su estrategia (roles, habilidades, fases y error típico).
-- Todo el contenido está en `Data/Raids.lua` (`ns.RAIDS`, `ns.GEAR_GENERAL`, `ns.GEAR`); rellenarlo no toca la interfaz. Lo que falta sale en rojo como PENDIENTE: Umbrinoth y The Wild King, y en el equipo el set de tier, estadísticas y mejor equipo de todas las fichas (las guías aún no tienen listas finales). Los textos son resúmenes con palabras propias de las guías de method.gg.
+- Lista lateral con *Orden de las raids* y las raids en orden (Onyxia's Lair, The Barrow Deeps, Hyjal Summit) con sus bosses debajo. Una raid muestra tamaño, nivel, entrada y lista de bosses; un boss, su estrategia (roles, habilidades, fases y error típico).
+- Todo el contenido está en `Data/Raids.lua` (`ns.RAIDS`); rellenarlo no toca la interfaz. Sale en rojo como PENDIENTE lo que falta: Umbrinoth y The Wild King. Los textos son resúmenes con palabras propias de las guías de method.gg.
 - Los nombres de habilidades están en inglés; no hay imágenes de posición (son de terceros).
 
 ### 3.8 Chat
@@ -310,7 +309,6 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `accountId`, `myChars`, `mainChar`, `shareAlts` | Identificador de tu cuenta, personajes tuyos que han entrado con el addon, tu principal y si se comparten |
 | `alts` | Cuentas de otros: id → principal y personajes |
 | `chatLog` | Últimos 100 mensajes del chat de hermandad |
-| `raidSpec` | Ficha de equipo elegida a mano en Raids |
 | `suggestions` | Sugerencias: hermandad → `autor#id` → sugerencia |
 | `suggestionsDeleted` | Marcas de sugerencias borradas: hermandad → `autor#id` → cuándo y quién |
 | `dataRev` | Versión del formato de datos (migraciones) |
@@ -334,7 +332,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `Roulette.lua` | Ruleta de casino del grupo |
 | `Orders.lua` | Lógica y sincronización de encargos e histórico |
 | `Suggestions.lua` | Lógica y sincronización de sugerencias |
-| `Data/Raids.lua` | Contenido de la pestaña Raids (raids, bosses, equipo) |
+| `Data/Raids.lua` | Contenido de la pestaña Raids (raids y bosses) |
 | `Alts.lua` | Alters: lista de personajes de tu cuenta, envío y `ns.BuildAlts` |
 | `BankLog.lua` | Prueba del registro del banco (`/cg bancolog`), aún sin pestaña |
 | `Window.lua` | Ventana, pestañas, componentes de interfaz (`ns.UI`) y datos de la hermandad (`ns.GetRoster`, `ns.RosterMap`, `ns.ColorName`) |
