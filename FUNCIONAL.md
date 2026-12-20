@@ -36,6 +36,8 @@ La ventana mide 800×600 y se puede arrastrar.
 
 ## 3. Pestañas
 
+Se eligen en un **menú lateral** con icono, agrupado en **Hermandad** (Miembros, Chat), **Oficios** (Encargos, Profesiones), **Aventura** (Raids, Mazmorras, Ranking) y **Addon** (Sugerencias). La ventana mide 990 × 600.
+
 **Ordenar tablas:** en Miembros, Profesiones, Encargos (abiertos e histórico) y Sugerencias se puede pulsar el título de una columna. Primer clic ordena (texto de la A a la Z; números y fechas de mayor a menor), el segundo invierte y el tercero vuelve al orden normal. Las filas sin dato van al final. En Sugerencias, pulsar *Más votadas / Recientes* quita el orden por columna. Mazmorras ordena por sus dos columnas; Ranking son tarjetas y no se ordena. El orden elegido no se guarda entre sesiones.
 
 **Nombres:** en todas las pestañas, avisos y la ruleta se muestra **nombre y apellido**. Por dentro, los datos se guardan y sincronizan solo con el nombre (`ns.ShortName`); el apellido se toma de la lista de la hermandad (`ns.FullName`). Límite conocido: dos miembros con el mismo nombre de pila compartirían datos.
@@ -157,9 +159,9 @@ Buzón para proponer mejoras del addon, **solo visible para tu hermandad**.
 ### 3.7 Raids
 Orden de las raids y estrategia de cada boss.
 
-- Lista lateral con *Orden de las raids* y las raids en orden (Onyxia's Lair, The Barrow Deeps, Hyjal Summit) con sus bosses debajo. Una raid muestra tamaño, nivel, entrada y lista de bosses; un boss, su estrategia (roles, habilidades, fases y error típico).
-- Todo el contenido está en `Data/Raids.lua` (`ns.RAIDS`); rellenarlo no toca la interfaz. Sale en rojo como PENDIENTE lo que falta: Umbrinoth y The Wild King. Los textos son resúmenes con palabras propias de las guías de method.gg.
-- Los nombres de habilidades están en inglés; no hay imágenes de posición (son de terceros).
+- Lista lateral con *Orden de las raids* y las raids en orden (Guarida de Onyxia, Las Profundidades del Túmulo, La Cima de Hyjal) con sus bosses debajo. Una raid muestra tamaño, nivel, entrada y lista de bosses; un boss, su estrategia (roles, habilidades, fases y error típico).
+- Todo el contenido está en `Data/Raids.lua` (`ns.RAIDS`); rellenarlo no toca la interfaz. Sale en rojo como PENDIENTE lo que falta: Umbrinoth y El Rey Salvaje. Los textos son resúmenes con palabras propias de las guías de method.gg.
+- Los nombres de raids, jefes y habilidades están en castellano (traducción propia: pueden no coincidir con los del juego). No hay imágenes de posición (son de terceros).
 
 ### 3.8 Chat
 Chat de la hermandad dentro de la ventana.

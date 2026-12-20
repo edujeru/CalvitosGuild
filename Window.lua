@@ -34,7 +34,8 @@ local C = {
 }
 UI.C = C
 
-UI.WIDTH, UI.HEIGHT = 800, 600
+UI.SIDE = 190 -- menú lateral
+UI.WIDTH, UI.HEIGHT = 800 + UI.SIDE, 600 -- las páginas siguen midiendo lo mismo
 UI.CONTENT_W = 756 -- ancho útil dentro de una lista con scroll
 
 function UI.Solid(parent, layer, color, alpha)
@@ -500,7 +501,7 @@ local function ShowPage(index)
         if i == index then
             if not page.frame then
                 page.frame = CreateFrame("Frame", nil, window)
-                page.frame:SetPoint("TOPLEFT", 2, -97)
+                page.frame:SetPoint("TOPLEFT", 2 + UI.SIDE, -66)
                 page.frame:SetPoint("BOTTOMRIGHT", -2, 32)
                 page:Create(page.frame)
             end
@@ -513,30 +514,82 @@ local function ShowPage(index)
     Refresh()
 end
 
+-- Menú lateral: grupos en el orden en que salen
+local MENU = {
+    { "HERMANDAD", { "Miembros", "Chat" } },
+    { "OFICIOS", { "Encargos", "Profesiones" } },
+    { "AVENTURA", { "Raids", "Mazmorras", "Ranking" } },
+    { "ADDON", { "Sugerencias" } },
+}
+local ICONS = {
+    Miembros = "Interface\\Icons\\INV_Misc_GroupNeedMore",
+    Chat = "Interface\\Icons\\INV_Letter_15",
+    Encargos = "Interface\\Icons\\INV_Scroll_03",
+    Profesiones = "Interface\\Icons\\Trade_BlackSmithing",
+    Raids = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+    Mazmorras = "Interface\\Icons\\INV_Misc_Key_03",
+    Ranking = "Interface\\Icons\\INV_Misc_Coin_01",
+    Sugerencias = "Interface\\Icons\\INV_Misc_Note_01",
+}
+
 local function CreateTab(parent, text, index)
     local b = CreateFrame("Button", nil, parent)
+    b:SetSize(UI.SIDE, 36)
     b.bg = b:CreateTexture(nil, "BACKGROUND")
     b.bg:SetAllPoints()
-    b.top = UI.Solid(b, "BORDER", C.gold)
-    b.top:SetPoint("TOPLEFT")
-    b.top:SetPoint("TOPRIGHT")
-    b.top:SetHeight(2)
-    b.label = UI.Font(b, "GameFontHighlight", nil, 13)
-    b.label:SetPoint("CENTER", 0, -1)
+    local hl = b:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(1, 0.85, 0.4, 0.07)
+    b.mark = UI.Solid(b, "BORDER", C.gold)
+    b.mark:SetPoint("TOPLEFT")
+    b.mark:SetPoint("BOTTOMLEFT")
+    b.mark:SetWidth(3)
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(20, 20)
+    icon:SetPoint("LEFT", 14, 0)
+    icon:SetTexture(ICONS[text])
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    b.label = UI.Font(b, "GameFontHighlight", nil, 14)
+    b.label:SetPoint("LEFT", icon, "RIGHT", 10, 0)
     b.label:SetText(text)
-    b:SetSize(math.floor(b.label:GetStringWidth() + 36), 31)
     b:SetScript("OnClick", function() ShowPage(index) end)
     function b:SetActive(active)
-        self.top:SetShown(active)
+        self.mark:SetShown(active)
         if active then
-            self.bg:SetColorTexture(C.bg[1], C.bg[2], C.bg[3], 1)
-            self.label:SetTextColor(C.text[1], C.text[2], C.text[3])
+            self.bg:SetColorTexture(C.line[1], C.line[2], C.line[3], 0.8)
+            self.label:SetTextColor(C.goldText[1], C.goldText[2], C.goldText[3])
         else
             self.bg:SetColorTexture(0, 0, 0, 0)
-            self.label:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
+            self.label:SetTextColor(C.text[1], C.text[2], C.text[3])
         end
     end
     return b
+end
+
+-- Crea los botones del menú. Una página que no esté en MENU sale al final.
+local function CreateMenu(f)
+    local byName, placed = {}, {}
+    for i, page in ipairs(ns.pages) do byName[page.name] = i end
+    local y = -68
+    local function Button(i)
+        local tab = CreateTab(f, ns.pages[i].name, i)
+        tab:SetPoint("TOPLEFT", 2, y)
+        tab:SetFrameLevel(f:GetFrameLevel() + 2)
+        tabs[i], placed[i] = tab, true
+        y = y - 36
+    end
+    for _, group in ipairs(MENU) do
+        local title = UI.Font(f, "GameFontNormalSmall", C.muted)
+        title:SetPoint("TOPLEFT", 16, y - 8)
+        title:SetText(group[1])
+        y = y - 26
+        for _, name in ipairs(group[2]) do
+            if byName[name] then Button(byName[name]) end
+        end
+    end
+    for i in ipairs(ns.pages) do
+        if not placed[i] then Button(i) end
+    end
 end
 
 local function CreateWindow()
@@ -561,7 +614,7 @@ local function CreateWindow()
     local header = UI.Solid(f, "BORDER", C.header)
     header:SetPoint("TOPLEFT", 2, -2)
     header:SetPoint("TOPRIGHT", -2, -2)
-    header:SetHeight(94)
+    header:SetHeight(62)
 
     -- Logo dentro de un aro dorado (el logo cabe entero dentro del círculo)
     local ring = UI.Disc(f, "ARTWORK", C.gold, 46)
@@ -582,19 +635,20 @@ local function CreateWindow()
     local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -6, -12)
 
-    -- Pestañas
+    -- Menú lateral
     local tabLine = UI.Solid(f, "BORDER", C.line)
-    tabLine:SetPoint("TOPLEFT", 2, -96)
-    tabLine:SetPoint("TOPRIGHT", -2, -96)
+    tabLine:SetPoint("TOPLEFT", 2, -64)
+    tabLine:SetPoint("TOPRIGHT", -2, -64)
     tabLine:SetHeight(1)
-    local x = 12
-    for i, page in ipairs(ns.pages) do
-        local tab = CreateTab(f, page.name, i)
-        tab:SetPoint("TOPLEFT", x, -65)
-        tab:SetFrameLevel(f:GetFrameLevel() + 2)
-        x = x + tab:GetWidth() + 2
-        tabs[i] = tab
-    end
+    local side = UI.Solid(f, "BORDER", C.footer)
+    side:SetPoint("TOPLEFT", 2, -65)
+    side:SetPoint("BOTTOMLEFT", 2, 32)
+    side:SetWidth(UI.SIDE)
+    local sideLine = UI.Solid(f, "ARTWORK", C.line)
+    sideLine:SetPoint("TOPLEFT", side, "TOPRIGHT", -1, 0)
+    sideLine:SetPoint("BOTTOMLEFT", side, "BOTTOMRIGHT", -1, 0)
+    sideLine:SetWidth(1)
+    CreateMenu(f)
 
     -- Pie
     local footer = UI.Solid(f, "BORDER", C.footer)

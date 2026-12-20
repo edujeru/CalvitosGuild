@@ -1,9 +1,9 @@
--- Pestaña 7: Raids (orden de las raids y estrategia de cada boss)
+-- Pestaña 7: Raids (orden de las raids y estrategia de cada jefe)
 local _, ns = ...
 local UI = ns.UI
 local C = UI.C
 
-local SIDE_W = 210
+local SIDE_W = 230
 local ITEM_H = 24
 
 local page = {
@@ -57,7 +57,7 @@ local function Content(key, list)
     if key == "order" then
         local out = {}
         for i, raid in ipairs(ns.RAIDS) do
-            out[#out + 1] = ("|cffffd100%d. %s|r\n%d jugadores · nivel %d · %d bosses\nEntrada: %s\n%s"):format(
+            out[#out + 1] = ("|cffffd100%d. %s|r\n%d jugadores · nivel %d · %d jefes\nEntrada: %s\n%s"):format(
                 i, raid.name, raid.size, raid.level, #raid.bosses, raid.entrance, raid.text)
         end
         return "Orden de las raids", "Se hacen en este orden", table.concat(out, "\n\n")
@@ -67,12 +67,12 @@ local function Content(key, list)
             local raid = ns.RAIDS[it.raid]
             if it.boss then
                 local boss = raid.bosses[it.boss]
-                return boss.name, ("%s · boss %d de %d"):format(raid.name, it.boss, #raid.bosses), boss.text
+                return boss.name, ("%s · jefe %d de %d"):format(raid.name, it.boss, #raid.bosses), boss.text
             end
             local names = {}
             for i, boss in ipairs(raid.bosses) do names[#names + 1] = ("%d. %s"):format(i, boss.name) end
             return raid.name, ("%d jugadores · nivel %d"):format(raid.size, raid.level),
-                ("|cffffd100Entrada:|r %s\n\n%s\n\n|cffffd100Bosses:|r\n%s"):format(raid.entrance, raid.text, table.concat(names, "\n"))
+                ("|cffffd100Entrada:|r %s\n\n%s\n\n|cffffd100Jefes:|r\n%s"):format(raid.entrance, raid.text, table.concat(names, "\n"))
         end
     end
     return "", "", ""

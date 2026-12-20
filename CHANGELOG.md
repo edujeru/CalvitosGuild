@@ -2,6 +2,8 @@
 
 ## 1.4.0
 - New **Raids** tab: raid order and boss strategies (Onyxia, The Barrow Deeps, Hyjal Summit). Umbrinoth and The Wild King are still marked PENDING.
+- The tabs are now a **side menu** grouped into Hermandad, Oficios, Aventura and Addon; the window is wider so the tables keep their size.
+- Raid, boss and ability names are in Spanish.
 - New **Chat** tab: guild chat inside the window, keeps the last 100 messages and lets you write.
 
 ## 1.3.1
