@@ -27,7 +27,7 @@
 | Arrastrar el botón del minimapa | Lo mueve alrededor del minimapa (siempre pegado al borde, mida lo que mida) |
 | `Escape` | Cierra la ventana |
 
-La ventana mide 800×600 y se puede arrastrar.
+La ventana mide 990×600 y se puede arrastrar.
 
 - **Cabecera:** logo, nombre de la hermandad y *"X conectados · Y con addon · Z miembros"*.
 - **Pie:** una ayuda distinta en cada pestaña.
