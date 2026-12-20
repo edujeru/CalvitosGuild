@@ -2,7 +2,7 @@
 
 Addon de la hermandad **Calvitos** (cliente `_forever_`).
 
-- Pestañas: Miembros, Profesiones, Encargos (con histórico), Mazmorras, Ranking, Sugerencias, Raids y Chat de la hermandad.
+- Pestañas: Miembros, Profesiones, Encargos (con histórico), Mazmorras, Ranking, Sugerencias, Raids, Chat y Banco de la hermandad.
 - Ruleta de casino del grupo, avisos de subida de nivel y de muertes por caída, frase de entrada y bienvenida.
 
 Escribe `/cg ayuda` en el juego para ver los comandos.

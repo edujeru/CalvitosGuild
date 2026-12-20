@@ -1,6 +1,6 @@
 # CalvitosGuild · Documento funcional
 
-> **Versión documentada: 1.4.0**
+> **Versión documentada: 1.5.0**
 > Este documento describe qué hace el addon y cómo funciona por dentro. Hay que actualizarlo cada vez que se añada, cambie o quite algo, en el mismo cambio que el código.
 
 ---
@@ -36,7 +36,7 @@ La ventana mide 990×600 y se puede arrastrar.
 
 ## 3. Pestañas
 
-Se eligen en un **menú lateral** con icono, agrupado en **Hermandad** (Miembros, Chat), **Oficios** (Encargos, Profesiones), **Aventura** (Raids, Mazmorras, Ranking) y **Addon** (Sugerencias). La ventana mide 990 × 600.
+Se eligen en un **menú lateral** con icono, agrupado en **Hermandad** (Miembros, Chat, Banco), **Oficios** (Encargos, Profesiones), **Aventura** (Raids, Mazmorras, Ranking) y **Addon** (Sugerencias). La ventana mide 990 × 600.
 
 **Ordenar tablas:** en Miembros, Profesiones, Encargos (abiertos e histórico) y Sugerencias se puede pulsar el título de una columna. Primer clic ordena (texto de la A a la Z; números y fechas de mayor a menor), el segundo invierte y el tercero vuelve al orden normal. Las filas sin dato van al final. En Sugerencias, pulsar *Más votadas / Recientes* quita el orden por columna. Mazmorras ordena por sus dos columnas; Ranking son tarjetas y no se ordena. El orden elegido no se guarda entre sesiones.
 
@@ -171,6 +171,17 @@ Chat de la hermandad dentro de la ventana.
 - Los enlaces de objetos se pueden pasar el ratón y pulsar. La rueda sube y baja (con Mayús, más rápido).
 - No incluye el canal de oficiales.
 
+### 3.9 Banco
+Registro del banco de la hermandad, en el menú bajo **Hermandad**.
+
+- **Dinero → Total por persona:** ingresado, retirado y balance de cada miembro, de mayor a menor ingreso (se puede ordenar por cualquier columna). Arriba, el total ingresado y retirado. Las reparaciones pagadas por la hermandad cuentan como retirado.
+- **Dinero → Historial:** cuándo, quién, ingresa/retira/reparación y cantidad.
+- **Objetos:** cuándo, quién, **Deja** o **Coge**, objeto (con su ficha al pasar el ratón) y cantidad. Filtro *Todo / Lo que dejan / Lo que cogen*. Los movimientos entre pestañas del banco no se muestran.
+- Buscador por persona (y por objeto en Objetos).
+- **Cómo se rellena:** al abrir el banco, el addon lee el registro de las pestañas que tu rango permite y el del dinero, añade lo que no tenía y lo envía a la hermandad. También al meter o sacar algo con el banco abierto.
+- **Límites:** el juego solo guarda los últimos movimientos de cada pestaña (unos 25), así que si nadie con el addon abre el banco durante un tiempo, los más antiguos se pierden y los totales cuentan solo lo registrado. La hora es aproximada (el juego dice *"hace 3 h"*), y dos movimientos idénticos en la misma hora podrían contarse como uno si el primero ya no está en el registro.
+- Se guardan hasta 1.000 movimientos de cada tipo; los de dinero más antiguos siguen sumando en los totales.
+
 ---
 
 ## 4. Avisos y extras
@@ -218,7 +229,7 @@ Chat de la hermandad dentro de la ventana.
 | `/cg entradas` | Ver o no las frases de los demás |
 | `/cg main` | Marca el personaje actual como el principal de tu cuenta |
 | `/cg alters` | Compartir o no con la hermandad qué personajes son tuyos (por defecto, sí) |
-| `/cg bancolog` | Prueba (experimental): con el banco de la hermandad abierto, vuelca en el chat el registro de cada pestaña y del dinero |
+| `/cg bancolog` | Cuántos movimientos del banco hay guardados y leídos en la última apertura |
 | `/cg encargos` | Abrir la pestaña Encargos |
 | `/cg encargo <texto>` | Pedir algo a cualquier profesión |
 | `/cg sugerencias` | Abrir la pestaña Sugerencias |
@@ -279,6 +290,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `P\|…` | Profesiones: `nombre:nivel:máximo:tipo:icono;…` |
 | `F\|metros` | Muerte por caída |
 | `N\|nivel` | He subido de nivel |
+| `C\|B\|…` | Movimientos del banco: `M,hora,quién,tipo,cobre` e `I,hora,quién,tipo,objeto,cantidad` |
 | `C\|A\|…` | Alters: `idCuenta;principal;personaje,personaje…` (sin personajes = dejar de compartir) |
 | `U\|tiradas\|ganador\|pregunta` | Ruleta (canal del grupo) |
 | `C\|tipo\|i\|n\|trozo` | Mensaje largo troceado, de los tipos de abajo |
@@ -310,6 +322,7 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `orderHistory` | Histórico de encargos (30 días) |
 | `accountId`, `myChars`, `mainChar`, `shareAlts` | Identificador de tu cuenta, personajes tuyos que han entrado con el addon, tu principal y si se comparten |
 | `alts` | Cuentas de otros: id → principal y personajes |
+| `bank` | Registro del banco por hermandad: dinero, objetos, acumulado y última lectura |
 | `chatLog` | Últimos 100 mensajes del chat de hermandad |
 | `suggestions` | Sugerencias: hermandad → `autor#id` → sugerencia |
 | `suggestionsDeleted` | Marcas de sugerencias borradas: hermandad → `autor#id` → cuándo y quién |
@@ -335,11 +348,11 @@ Todos los mensajes van con el prefijo oculto `CalvitosGuild` por el canal **GUIL
 | `Orders.lua` | Lógica y sincronización de encargos e histórico |
 | `Suggestions.lua` | Lógica y sincronización de sugerencias |
 | `Data/Raids.lua` | Contenido de la pestaña Raids (raids y bosses) |
+| `Bank.lua` | Lectura, unión y sincronización del registro del banco |
 | `Alts.lua` | Alters: lista de personajes de tu cuenta, envío y `ns.BuildAlts` |
-| `BankLog.lua` | Prueba del registro del banco (`/cg bancolog`), aún sin pestaña |
 | `Window.lua` | Ventana, pestañas, componentes de interfaz (`ns.UI`) y datos de la hermandad (`ns.GetRoster`, `ns.RosterMap`, `ns.ColorName`) |
 | `OrderClose.lua` | Ventana *"¿Quién te lo hizo?"* |
-| `Pages/*.lua` | Una pestaña cada uno: Members (1), Professions (2), Orders (3), Dungeons (4), Ranking (5), Suggestions (6), Raids (7), Chat (8) |
+| `Pages/*.lua` | Una pestaña cada uno: Members (1), Professions (2), Orders (3), Dungeons (4), Ranking (5), Suggestions (6), Raids (7), Chat (8), Bank (9) |
 | `Media/*.tga` | Logo, círculo (discos de color) y piezas de la ruleta (gajo, madera, tapete, estrella, bola) |
 
 **Limitaciones del cliente que condicionan el diseño:**

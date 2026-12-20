@@ -1,5 +1,8 @@
 # CalvitosGuild
 
+## 1.5.0
+- New **Banco** tab (under Hermandad): money history with totals deposited and withdrawn per person, and item history showing who leaves and takes what. It is filled in when someone with the addon opens the guild bank, and shared with the guild.
+
 ## 1.4.0
 - New **Raids** tab: raid order and boss strategies (Onyxia, The Barrow Deeps, Hyjal Summit). Umbrinoth and The Wild King are still marked PENDING.
 - The tabs are now a **side menu** grouped into Hermandad, Oficios, Aventura and Addon; the window is wider so the tables keep their size.

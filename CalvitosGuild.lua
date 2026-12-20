@@ -60,6 +60,7 @@ local DEFAULTS = {
     mainChar = nil,      -- mi personaje principal (/cg main)
     shareAlts = true,    -- compartir con la hermandad qué personajes son míos
     alts = {},           -- cuentas de otros: id -> { main, chars }
+    bank = {},           -- registro del banco: hermandad -> { money, items, archive, cut, readAt }
     chatLog = {},        -- últimos mensajes del chat de hermandad (pestaña Chat)
 }
 
@@ -96,7 +97,7 @@ local HELP = {
     "/cg ruleta [pregunta] - ruleta entre los del grupo (/cg ruleta prueba: demostración)",
     "/cg caidas - activar/desactivar avisos de muertes por caída",
     "/cg quien - ver quién tiene el addon y su versión",
-    "/cg bancolog - prueba: leer el registro del banco de la hermandad (con el banco abierto)",
+    "/cg bancolog - ver cuántos movimientos del banco hay guardados y leídos",
     "/cg main - este personaje es el principal de tu cuenta",
     "/cg alters - compartir o no qué personajes son tuyos",
     "/cg sync - enviar tus datos y pedir los de los demás",
@@ -245,7 +246,7 @@ SlashCmdList["CALVITOSGUILD"] = function(msg)
     elseif cmd == "quien" or cmd == "quién" then
         ns.WhoHasAddon()
     elseif cmd == "bancolog" then
-        ns.BankLogTest()
+        ns.BankDiagnose()
     elseif cmd == "main" then
         ns.SetMain()
     elseif cmd == "alters" then

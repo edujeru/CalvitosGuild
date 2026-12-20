@@ -516,13 +516,14 @@ end
 
 -- Menú lateral: grupos en el orden en que salen
 local MENU = {
-    { "HERMANDAD", { "Miembros", "Chat" } },
+    { "HERMANDAD", { "Miembros", "Chat", "Banco" } },
     { "OFICIOS", { "Encargos", "Profesiones" } },
     { "AVENTURA", { "Raids", "Mazmorras", "Ranking" } },
     { "ADDON", { "Sugerencias" } },
 }
 local ICONS = {
     Miembros = "Interface\\Icons\\INV_Misc_GroupNeedMore",
+    Banco = "Interface\\Icons\\INV_Misc_Bag_10",
     Chat = "Interface\\Icons\\INV_Letter_15",
     Encargos = "Interface\\Icons\\INV_Scroll_03",
     Profesiones = "Interface\\Icons\\Trade_BlackSmithing",
